@@ -121,6 +121,7 @@ const BASE={
   hv:{su:9,ac:4,rc:15,dmg:11,box:[4,-32,46,-6],  kb:[3.6,-1.6],hs:21,bs:13,hstop:6,spark:1,name:'SPLAT'},
   aa:{su:3,ac:10,rc:0,dmg:7, box:[-4,-22,26,6],  kb:[2.4,-1],  hs:17,bs:10,hstop:4,spark:0,air:1,name:'DIVE'},
   da:{su:6,ac:5,rc:13,dmg:12,box:[6,-26,44,-2],  kb:[3.2,-2.5],hs:20,bs:12,hstop:5,spark:1,name:'DOWN STRIKE'},
+  ult:{su:14,ac:10,rc:26,dmg:28,box:[8,-36,70,0],kb:[5.5,-6],  hs:32,bs:22,hstop:12,spark:3,launch:1,inv:[0,18],name:'ULTIMATE'},
 };
 function mk(b,o){ return Object.assign({},b,o); }
 function spCost(ci){ return CH[ci].spCost||SPECIAL_COST; }
@@ -131,13 +132,15 @@ const CH=[
    passive:'RAGE', passiveDesc:'+20% damage below 30% health.', spName:'EYE BEAM', spDesc:'Instant long-range laser from its one eye.',
    pal:{body:'#d23a3a',dark:'#8c1f2a',light:'#ff9a8a',eye:'#1a0a10',acc:'#ffd24a'},
    mv:{ lt:mk(BASE.lt,{dmg:6}), hv:mk(BASE.hv,{dmg:12}), aa:mk(BASE.aa,{dmg:8}), da:mk(BASE.da,{su:6,ac:6,rc:13,dmg:13,box:[6,-26,46,-2],kb:[3.5,-3],hs:22,bs:14,hstop:6,spark:2,launch:1,burn:1,name:'SOUL SICKLE',spawn:[7,{kind:'pumpkin',dx:18,dy:-12,vx:4.5,vy:-1.5,g:0.1,w:14,h:14,dmg:11,life:80,kb:[2.8,-3],hs:18,bs:12,launch:1,burn:1}]}), da:mk(BASE.da,{su:6,ac:6,rc:12,dmg:15,box:[6,-28,48,2],kb:[3.8,-3],hs:22,bs:14,hstop:6,spark:2,launch:1,name:'METEOR PLUNGE'}),
-        sp:{su:11,ac:5,rc:18,dmg:16,box:[8,-24,250,-14],kb:[3,-3],hs:22,bs:14,hstop:8,spark:2,launch:1,beam:1,name:'EYE BEAM'} } },
+        sp:{su:11,ac:5,rc:18,dmg:16,box:[8,-24,250,-14],kb:[3,-3],hs:22,bs:14,hstop:8,spark:2,launch:1,beam:1,name:'EYE BEAM'} ,
+         ult:mk(BASE.ult,{su:12,ac:4,rc:26,dmg:36,box:[6,-24,180,-2],kb:[5.5,-4],hs:32,bs:22,launch:1,burn:1,name:'HYPER NOVA BEAM',spark:3,mx:[12,24,6]}) } },
  { id:'hatter', atkMul:1.02, kbMul:0.6, name:'HATTER', title:'MAGIC SLIME', shape:'cube', walk:2.0, back:1.7, jump:-7.8, hw:12, hh:29, stats:[3,4,3], spCost:40,
    passive:'TRICKSTER', passiveDesc:'Ability costs only 40 meter.', spName:'HAT TRICK', spDesc:'Boomerang hat that hits on the way out and back.',
    pal:{body:'#26202f',dark:'#120e1a',light:'#5a4a78',eye:'#ffffff',acc:'#ffd24a',hat:'#c4282e',hatDark:'#7a1218',hatLight:'#ff6a5a'},
    mv:{ lt:mk(BASE.lt,{}), hv:mk(BASE.hv,{}), aa:mk(BASE.aa,{}), da:mk(BASE.da,{su:7,ac:6,rc:14,dmg:12,box:[4,-22,46,2],kb:[3,-2],hs:20,bs:14,hstop:5,spark:1,name:'BIO-SLAM',spawn:[8,{kind:'glob',dx:26,dy:-10,vx:3.0,w:16,h:14,dmg:8,life:100,kb:[1.2,-1],hs:14,bs:10,slow:100}]}), da:mk(BASE.da,{su:5,ac:4,rc:12,dmg:10,box:[8,-24,40,-2],kb:[2.4,-1.5],hs:18,bs:12,hstop:4,spark:1,name:'CANE FLURRY',spawn:[6,{kind:'ball',dx:20,dy:-14,vx:6.5,w:12,h:12,dmg:8,life:60,kb:[2,-1],hs:14,bs:8,launch:0,spark:1}]}),
         sp:{su:9,ac:2,rc:15,dmg:0,box:[0,0,0,0],kb:[0,0],hs:0,bs:0,hstop:0,spark:2,noBox:1,
-            spawn:[9,{kind:'hat',dx:16,dy:-24,vx:5.6,w:18,h:14,dmg:7,life:70,ret:30,kb:[1.8,-1.2],hs:16,bs:10,launch:0}],name:'HAT TRICK'} } },
+            spawn:[9,{kind:'hat',dx:16,dy:-24,vx:5.6,w:18,h:14,dmg:7,life:70,ret:30,kb:[1.8,-1.2],hs:16,bs:10,launch:0}],name:'HAT TRICK'} ,
+         ult:mk(BASE.ult,{su:12,ac:4,rc:26,dmg:0,box:[0,0,0,0],noBox:1,name:'MILLION HAT VORTEX',spawns:[[12,{kind:'hat',dx:18,dy:-24,vx:6.5,w:18,h:14,dmg:10,life:80,ret:32,kb:[2.2,-2],hs:18,bs:12,launch:0}],[16,{kind:'hat',dx:18,dy:-16,vx:5.2,w:18,h:14,dmg:10,life:80,ret:35,kb:[2.2,-2],hs:18,bs:12,launch:0}],[20,{kind:'hat',dx:18,dy:-32,vx:7.2,w:18,h:14,dmg:10,life:90,ret:40,kb:[2.5,-3],hs:20,bs:14,launch:1}]]}) } },
  { id:'twin', atkMul:1.14, kbMul:0.72, name:'TWIN', title:'LIGHT AND DARK', shape:'arch', walk:1.9, back:1.6, jump:-7.7, hw:13, hh:31, stats:[3,3,4], meterMul:1.25, gr:1.5,
    passive:'BALANCE', passiveDesc:'Faster meter and guard recovery.', spName:'DUAL ORBS', spDesc:'Fires a fast white orb and a slow black orb.',
    pal:{body:'#f2f2ff',dark:'#b4b4d4',light:'#ffffff',body2:'#1a1822',dark2:'#07060c',light2:'#55506e',eye:'#1a1822',eye2:'#ffffff',acc:'#ffd24a'},
@@ -145,55 +148,64 @@ const CH=[
         sp:{su:8,ac:2,rc:18,dmg:0,box:[0,0,0,0],kb:[0,0],hs:0,bs:0,hstop:0,spark:2,noBox:1,
             spawn:[8,{kind:'orbw',dx:18,dy:-14,vx:6.4,w:12,h:12,dmg:6,life:90,kb:[2.6,-1.4],hs:17,bs:11,launch:0}],
             spawns:[[8,{kind:'orbw',dx:18,dy:-14,vx:6.4,w:12,h:12,dmg:7,life:90,kb:[2.6,-1.4],hs:17,bs:11,launch:0}],
-                    [17,{kind:'orbb',dx:18,dy:-34,vx:3.6,w:14,h:14,dmg:10,life:110,kb:[3,-2],hs:19,bs:12,launch:0}]],name:'DUAL ORBS'} } },
+                    [17,{kind:'orbb',dx:18,dy:-34,vx:3.6,w:14,h:14,dmg:10,life:110,kb:[3,-2],hs:19,bs:12,launch:0}]],name:'DUAL ORBS'} ,
+         ult:mk(BASE.ult,{su:14,ac:4,rc:28,dmg:0,box:[0,0,0,0],noBox:1,name:'SUPERMASSIVE ECLIPSE',spawns:[[14,{kind:'orbw',dx:20,dy:-16,vx:7.5,w:18,h:18,dmg:16,life:90,kb:[3.5,-3],hs:22,bs:14,launch:0,spark:3}],[18,{kind:'orbb',dx:20,dy:-32,vx:4.5,w:22,h:22,dmg:20,life:100,kb:[4.5,-4],hs:26,bs:16,launch:1,spark:3}]]}) } },
  { id:'god', name:'GOD SLIME', title:'THE DIVINE', shape:'cube', rad:5, walk:2.3, back:1.9, jump:-7.8, hw:14, hh:28, stats:[5,4,5], dmgMul:.8, atkMul:1.15, kbMul:1.7, regen:150,
    passive:'DIVINE', passiveDesc:'Takes 20% less damage, hits 15% harder, and slowly heals.', spName:'DIVINE SMITE', spDesc:'Calls a pillar of light down on the foe.',
    pal:{body:'#ffe83a',dark:'#e0a810',light:'#fffbb0',eye:'#2a2208',acc:'#ffffff'},
    mv:{ lt:mk(BASE.lt,{su:5,rc:8,dmg:6}), hv:mk(BASE.hv,{su:11,rc:17,dmg:13}), aa:mk(BASE.aa,{}), da:mk(BASE.da,{su:7,ac:5,rc:16,dmg:14,box:[8,-28,54,-6],kb:[3.6,-4],hs:24,bs:16,hstop:7,spark:2,launch:1,name:'DIVINE WRATH',heal:8,spawn:[8,{kind:'pillar',atFoe:0,dx:36,dy:-80,vx:0,w:22,h:160,delay:10,dmg:10,life:25,kb:[2,-5],hs:20,bs:12,launch:1}]}),
         sp:{su:12,ac:2,rc:24,dmg:0,box:[0,0,0,0],kb:[0,0],hs:0,bs:0,hstop:0,spark:2,noBox:1,
-            spawn:[12,{kind:'pillar',atFoe:1,dx:0,dy:-100,vx:0,w:28,h:200,delay:26,dmg:13,life:33,kb:[2,-6.6],hs:26,bs:16,launch:1}],name:'DIVINE SMITE'} } },
+            spawn:[12,{kind:'pillar',atFoe:1,dx:0,dy:-100,vx:0,w:28,h:200,delay:26,dmg:13,life:33,kb:[2,-6.6],hs:26,bs:16,launch:1}],name:'DIVINE SMITE'} ,
+         ult:mk(BASE.ult,{su:16,ac:4,rc:30,dmg:0,box:[0,0,0,0],noBox:1,heal:25,name:"HEAVEN'S JUDGMENT",spawns:[[16,{kind:'pillar',atFoe:1,dx:0,dy:-120,vx:0,w:36,h:220,delay:15,dmg:18,life:35,kb:[2.5,-7],hs:28,bs:18,launch:1}],[26,{kind:'pillar',atFoe:0,dx:40,dy:-120,vx:0,w:36,h:220,delay:10,dmg:16,life:35,kb:[3,-7],hs:28,bs:18,launch:1}]]}) } },
  { id:'gloop', atkMul:1.5, kbMul:0.71, name:'GLOOP', title:'THE STARTER', walk:1.8, back:1.5, jump:-7.6, hw:13, hh:28, dj:1, stats:[3,3,3],
    passive:'BOUNCY', passiveDesc:'Can double jump.', spName:'GOO GLOB', spDesc:'Sticky glob that slows the foe.',
    pal:{body:'#5fd35f',dark:'#2c9446',light:'#c4f7a8',eye:'#10261c',acc:'#ffe45a'},
    mv:{ lt:mk(BASE.lt,{}), hv:mk(BASE.hv,{}), aa:mk(BASE.aa,{}),
         sp:{su:10,ac:2,rc:16,dmg:0,box:[0,0,0,0],kb:[0,0],hs:0,bs:0,hstop:0,spark:2,noBox:1,
-            spawn:[10,{kind:'glob',dx:20,dy:-16,vx:3.8,w:16,h:14,dmg:9,life:130,kb:[1.4,-1],hs:16,bs:10,launch:0,slow:120}],name:'GOO GLOB'} } },
+            spawn:[10,{kind:'glob',dx:20,dy:-16,vx:3.8,w:16,h:14,dmg:9,life:130,kb:[1.4,-1],hs:16,bs:10,launch:0,slow:120}],name:'GOO GLOB'} ,
+         ult:mk(BASE.ult,{su:14,ac:8,rc:26,dmg:26,box:[6,-30,64,4],kb:[4.2,-4],hs:28,bs:18,name:'GIGA SLIME TSUNAMI',mx:[12,22,6],slow:180,spawn:[14,{kind:'wave',dx:36,dy:-12,vx:5.5,w:32,h:24,dmg:14,life:80,kb:[4,-5],hs:24,bs:16,launch:1,slow:180}]}) } },
  { id:'ember', atkMul:0.96, kbMul:1.72, name:'EMBER', title:'FIRE SLIME', walk:2.1, back:1.7, jump:-7.8, hw:13, hh:27, stats:[4,4,2], burn:1,
    passive:'SCORCH', passiveDesc:'Hits set the foe on fire.', spName:'FIRE DASH', spDesc:'Blazing charge, invincible while dashing.',
    pal:{body:'#ff6a3a',dark:'#c22f1a',light:'#ffd08a',eye:'#2a0c0c',acc:'#ffe45a'},
    mv:{ lt:mk(BASE.lt,{}), hv:mk(BASE.hv,{dmg:12}), aa:mk(BASE.aa,{}), da:mk(BASE.da,{su:6,ac:6,rc:14,dmg:14,box:[6,-30,46,0],kb:[4,-3.8],hs:22,bs:14,hstop:6,spark:2,launch:1,burn:1,name:'FIRE CLEAVE',mx:[5,14,6]}),
         sp:{su:6,ac:11,rc:20,dmg:10,box:[-2,-28,38,-2],kb:[4.4,-3],hs:22,bs:14,hstop:8,spark:2,launch:1,
-            mx:[6,17,11],inv:[3,17],pass:1,name:'FIRE DASH'} } },
+            mx:[6,17,11],inv:[3,17],pass:1,name:'FIRE DASH'} ,
+         ult:mk(BASE.ult,{su:10,ac:14,rc:26,dmg:34,box:[-4,-32,54,0],kb:[5.8,-4.5],hs:30,bs:20,launch:1,burn:1,name:'INFERNAL HELLFIRE',mx:[10,24,14],inv:[6,24],pass:1}) } },
  { id:'frost', atkMul:1.36, kbMul:1.31, name:'FROST', title:'ICE SLIME', walk:1.8, back:1.6, jump:-7.5, hw:13, hh:28, stats:[2,3,4], gr:2,
    passive:'CHILL', passiveDesc:'Guard gauge recovers twice as fast.', spName:'ICE SHARD', spDesc:'Piercing shard that freezes on hit.',
    pal:{body:'#6cc8ff',dark:'#2f7fd0',light:'#e6fbff',eye:'#0c1c3a',acc:'#ffffff'},
    mv:{ lt:mk(BASE.lt,{dmg:6}), hv:mk(BASE.hv,{dmg:12}), aa:mk(BASE.aa,{}), da:mk(BASE.da,{su:5,ac:6,rc:12,dmg:12,box:[8,-24,44,-4],kb:[2,-1.5],hs:18,bs:12,hstop:5,spark:2,stun:35,name:'ICE DRILL',mx:[4,12,7]}),
         sp:{su:9,ac:2,rc:18,dmg:0,box:[0,0,0,0],kb:[0,0],hs:0,bs:0,hstop:0,spark:2,noBox:1,
-            spawn:[9,{kind:'shard',dx:22,dy:-16,vx:6.6,w:18,h:10,dmg:10,life:100,kb:[1.2,-1],hs:0,bs:12,launch:0,stun:40}],name:'ICE SHARD'} } },
+            spawn:[9,{kind:'shard',dx:22,dy:-16,vx:6.6,w:18,h:10,dmg:10,life:100,kb:[1.2,-1],hs:0,bs:12,launch:0,stun:40}],name:'ICE SHARD'} ,
+         ult:mk(BASE.ult,{su:12,ac:4,rc:26,dmg:0,box:[0,0,0,0],noBox:1,name:'ABSOLUTE ZERO GLACIER',stun:75,spawns:[[12,{kind:'shard',dx:24,dy:-18,vx:8.5,w:22,h:14,dmg:14,life:100,kb:[2,-1],hs:0,bs:16,launch:0,stun:75}],[18,{kind:'shard',dx:24,dy:-28,vx:7.2,w:24,h:16,dmg:18,life:100,kb:[3,-4],hs:24,bs:16,launch:1,stun:75}]]}) } },
  { id:'rocky', atkMul:1.05, kbMul:2.0, name:'ROCKY', title:'STONE SLIME', walk:1.3, back:1.0, jump:-6.8, hw:17, hh:32, stats:[5,1,3], dmgMul:.85,
    passive:'HARDENED', passiveDesc:'Takes 15% less damage.', spName:'QUAKE SLAM', spDesc:'Pound the ground, sending a shockwave.',
    pal:{body:'#a39a8c',dark:'#5e564c',light:'#e0d8c8',eye:'#1a1612',acc:'#ffcf5a'},
    mv:{ lt:mk(BASE.lt,{su:6,rc:9,dmg:7,box:[8,-28,38,-8],hs:17}), hv:mk(BASE.hv,{su:12,rc:19,dmg:15,box:[6,-36,52,-4],kb:[4.4,-2],hs:24}), aa:mk(BASE.aa,{su:4,dmg:9,box:[-6,-26,32,6]}), da:mk(BASE.da,{su:9,ac:6,rc:17,dmg:18,box:[4,-34,56,4],kb:[5,-6],hs:28,bs:20,hstop:8,spark:2,launch:1,name:'TITAN SMASH',jump:[5,2.5,-4]}),
         sp:{su:15,ac:4,rc:26,dmg:14,box:[2,-20,50,0],kb:[3.2,-6.2],hs:26,bs:18,hstop:10,spark:2,launch:1,
-            spawn:[15,{kind:'wave',dx:34,dy:-8,vx:4.4,w:22,h:14,dmg:10,life:70,kb:[3,-5.4],hs:22,bs:14,launch:1}],name:'QUAKE SLAM'} } },
+            spawn:[15,{kind:'wave',dx:34,dy:-8,vx:4.4,w:22,h:14,dmg:10,life:70,kb:[3,-5.4],hs:22,bs:14,launch:1}],name:'QUAKE SLAM'} ,
+         ult:mk(BASE.ult,{su:18,ac:6,rc:28,dmg:30,box:[2,-24,64,2],kb:[5.5,-7.2],hs:32,bs:22,launch:1,name:'TECTONIC SHATTER',jump:[6,3.5,-5.5],spawns:[[18,{kind:'wave',dx:36,dy:-8,vx:5.5,w:26,h:16,dmg:12,life:75,kb:[4,-6],hs:24,bs:16,launch:1}],[18,{kind:'wave',dx:-36,dy:-8,vx:-5.5,w:26,h:16,dmg:12,life:75,kb:[-4,-6],hs:24,bs:16,launch:1}]]}) } },
  { id:'volt', atkMul:1.14, kbMul:0.6, name:'VOLT', title:'STORM SLIME', walk:2.5, back:2.1, jump:-8.2, hw:11, hh:25, stats:[3,5,3], meterMul:1.5,
    passive:'STATIC', passiveDesc:'Builds super meter 50% faster.', spName:'THUNDER BALL', spDesc:'Lightning-fast energy orb.',
    pal:{body:'#ffe14a',dark:'#d6a312',light:'#fffbc8',eye:'#2a2208',acc:'#7affff'},
    mv:{ lt:mk(BASE.lt,{su:3,rc:6,dmg:4}), hv:mk(BASE.hv,{su:8,rc:13,dmg:10}), aa:mk(BASE.aa,{su:2,dmg:6}), da:mk(BASE.da,{su:4,ac:5,rc:11,dmg:11,box:[8,-22,42,-4],kb:[2.8,-2],hs:18,bs:12,hstop:4,spark:2,name:'THUNDER BURST',spawn:[5,{kind:'ball',dx:24,dy:-14,vx:8.0,w:14,h:14,dmg:10,life:70,kb:[3,-1.5],hs:18,bs:12,launch:0}]}),
         sp:{su:8,ac:2,rc:18,dmg:0,box:[0,0,0,0],kb:[0,0],hs:0,bs:0,hstop:0,spark:2,noBox:1,
-            spawn:[8,{kind:'ball',dx:20,dy:-16,vx:8.4,w:14,h:14,dmg:12,life:90,kb:[3.4,-1.6],hs:20,bs:14,launch:0}],name:'THUNDER BALL'} } },
+            spawn:[8,{kind:'ball',dx:20,dy:-16,vx:8.4,w:14,h:14,dmg:12,life:90,kb:[3.4,-1.6],hs:20,bs:14,launch:0}],name:'THUNDER BALL'} ,
+         ult:mk(BASE.ult,{su:12,ac:4,rc:24,dmg:0,box:[0,0,0,0],noBox:1,name:'100,000 VOLT THUNDER',stun:60,spawns:[[12,{kind:'orb',dx:22,dy:-16,vx:7.8,w:24,h:24,dmg:16,life:90,kb:[3.8,-3.8],hs:24,bs:16,launch:1,stun:60,spark:3}],[16,{kind:'orb',dx:22,dy:-28,vx:6.5,w:24,h:24,dmg:18,life:100,kb:[4.2,-4.5],hs:26,bs:18,launch:1,stun:60,spark:3}]]}) } },
   { id:'jack', atkMul:1.15, kbMul:1.35, name:'JACK', title:'THE LANTERN', shape:'arch', walk:2.0, back:1.7, jump:-7.8, hw:13, hh:28, stats:[4,4,3], burn:1,
    passive:'SOUL FLAME', passiveDesc:'Attacks ignite foes with burning cursed flame.', spName:'PUMPKIN BOMB', spDesc:'Launches an explosive bouncing jack-o\'-lantern.',
    pal:{body:'#df7126',dark:'#8c4e43',light:'#f77c29',eye:'#fbf236',acc:'#ffd24a'},
    mv:{ lt:mk(BASE.lt,{dmg:6}), hv:mk(BASE.hv,{dmg:12}), aa:mk(BASE.aa,{dmg:8}),
         sp:{su:8,ac:2,rc:18,dmg:0,box:[0,0,0,0],kb:[0,0],hs:0,bs:0,hstop:0,spark:2,noBox:1,
-            spawn:[8,{kind:'pumpkin',dx:20,dy:-14,vx:5.6,vy:-1.8,g:0.12,w:16,h:16,dmg:14,life:90,kb:[3.2,-4.2],hs:22,bs:14,launch:1,burn:1}],name:'PUMPKIN BOMB'} } },
+            spawn:[8,{kind:'pumpkin',dx:20,dy:-14,vx:5.6,vy:-1.8,g:0.12,w:16,h:16,dmg:14,life:90,kb:[3.2,-4.2],hs:22,bs:14,launch:1,burn:1}],name:'PUMPKIN BOMB'} ,
+         ult:mk(BASE.ult,{su:12,ac:4,rc:26,dmg:0,box:[0,0,0,0],noBox:1,name:'PUMPKIN APOCALYPSE',spawns:[[12,{kind:'pumpkin',dx:20,dy:-14,vx:6.5,vy:-2.8,g:0.12,w:20,h:20,dmg:18,life:90,kb:[4,-4],hs:24,bs:16,launch:1,burn:1,spark:3}],[18,{kind:'pumpkin',dx:20,dy:-20,vx:4.8,vy:-4.2,g:0.12,w:20,h:20,dmg:20,life:100,kb:[4.5,-5],hs:26,bs:18,launch:1,burn:1,spark:3}]]}) } },
 { id:'void', atkMul:1.0, kbMul:2.2, name:'VOID', title:'SHADOW SLIME', walk:2.2, back:1.8, jump:-7.8, hw:12, hh:27, stats:[3,4,4], drain:.18,
    passive:'DRAIN', passiveDesc:'Heals a quarter of the damage it deals.', spName:'BLINK STRIKE', spDesc:'Teleport behind the foe and strike.',
    pal:{body:'#9a55e8',dark:'#4a1f8a',light:'#e2b8ff',eye:'#ffe8ff',acc:'#ff4fd8'},
    mv:{ lt:mk(BASE.lt,{}), hv:mk(BASE.hv,{dmg:10}), aa:mk(BASE.aa,{}), da:mk(BASE.da,{su:6,ac:6,rc:13,dmg:13,box:[4,-28,48,-2],kb:[3.4,-3.5],hs:22,bs:14,hstop:6,spark:2,launch:1,name:'EVENT SURGE',tp:4,mx:[4,12,8]}),
         sp:{su:7,ac:8,rc:18,dmg:13,box:[-8,-30,36,-2],kb:[3,-5],hs:22,bs:14,hstop:8,spark:2,launch:1,
-            tp:3,inv:[0,8],name:'BLINK STRIKE'} } },
+            tp:3,inv:[0,8],name:'BLINK STRIKE'} ,
+         ult:mk(BASE.ult,{su:12,ac:10,rc:26,dmg:35,box:[-12,-36,58,0],kb:[5.5,-6],hs:32,bs:22,hstop:14,spark:3,launch:1,tp:5,inv:[0,14],name:'ABYSSAL COLLAPSE'}) } },
  { id:'aseprite', atkMul:1.15, kbMul:1.15, name:'ASEPRITE', title:'PIXEL WARRIOR', shape:'cube', walk:2.1, back:1.8, jump:-7.8, hw:14, hh:28, stats:[4,4,4],
     passive:'PIXEL PERFECT', passiveDesc:'Moves have reduced startup and deal +15% damage.', spName:'PALETTE BLAST', spDesc:'Fires an explosive bouncy multicolor pixel burst.',
     pal:{body:'#ffffff',dark:'#9badb7',light:'#ffffff',eye:'#000000',acc:'#4df8ff'},
@@ -201,20 +213,23 @@ const CH=[
          sp:{su:8,ac:2,rc:18,dmg:0,box:[0,0,0,0],kb:[0,0],hs:0,bs:0,hstop:0,spark:2,noBox:1,
              spawn:[8,{kind:'orbw',dx:18,dy:-14,vx:6.0,vy:-1.5,g:0.1,w:14,h:14,dmg:12,life:90,kb:[3.2,-3.5],hs:22,bs:14,launch:1,spark:2}],
              spawns:[[8,{kind:'orbw',dx:18,dy:-14,vx:6.2,vy:-1.2,g:0.1,w:14,h:14,dmg:7,life:90,kb:[2.8,-3],hs:18,bs:11,launch:0}],
-                     [14,{kind:'orbb',dx:18,dy:-24,vx:5.2,vy:-2.4,g:0.1,w:14,h:14,dmg:9,life:100,kb:[3.4,-4],hs:20,bs:13,launch:1}]],name:'PALETTE BLAST'} } },
+                     [14,{kind:'orbb',dx:18,dy:-24,vx:5.2,vy:-2.4,g:0.1,w:14,h:14,dmg:9,life:100,kb:[3.4,-4],hs:20,bs:13,launch:1}]],name:'PALETTE BLAST'} ,
+         ult:mk(BASE.ult,{su:10,ac:4,rc:24,dmg:0,box:[0,0,0,0],noBox:1,name:'8-BIT APOCALYPSE',spawns:[[10,{kind:'orbw',dx:20,dy:-16,vx:7.5,vy:-1.5,g:0.08,w:18,h:18,dmg:14,life:90,kb:[3.5,-4],hs:22,bs:14,launch:0,spark:3}],[16,{kind:'orbb',dx:20,dy:-26,vx:6.5,vy:-2.8,g:0.08,w:20,h:20,dmg:18,life:100,kb:[4.2,-5],hs:26,bs:16,launch:1,spark:3}]]}) } },
  { id:'nova', atkMul:1.14, kbMul:1.05, name:'NOVA', title:'COSMIC SLIME', shape:'cube', float:1, walk:2.1, back:1.7, jump:-7.6, hw:13, hh:28, stats:[4,4,4],
    passive:'ZERO GRAVITY', passiveDesc:'Low gravity float and +20% aerial attack damage.', spName:'EVENT HORIZON', spDesc:'Launches a gravitational vortex that pulls foes in.',
    pal:{body:'#312056',dark:'#180c30',light:'#7d52f0',eye:'#4df8ff',acc:'#ffd54f'},
    mv:{ lt:mk(BASE.lt,{dmg:6,name:'STARDUST JAB'}), hv:mk(BASE.hv,{dmg:12,name:'COSMIC BURST'}), aa:mk(BASE.aa,{dmg:9,name:'SUPERNOVA'}), da:mk(BASE.da,{su:7,ac:6,rc:16,dmg:16,box:[6,-32,50,2],kb:[3.5,-5.5],hs:24,bs:16,hstop:8,spark:2,launch:1,name:'GRAVITY RIFT',spawn:[8,{kind:'vortex',dx:28,dy:-12,vx:2.5,w:20,h:20,dmg:12,life:90,kb:[2.5,-3],hs:22,bs:14,launch:1,spark:2}]}),
         sp:{su:9,ac:2,rc:20,dmg:0,box:[0,0,0,0],kb:[0,0],hs:0,bs:0,hstop:0,spark:2,noBox:1,
-            spawn:[9,{kind:'vortex',dx:20,dy:-16,vx:3.8,w:18,h:18,dmg:15,life:100,kb:[2.8,-3.8],hs:24,bs:16,launch:1,spark:2}],name:'EVENT HORIZON'} } },
+            spawn:[9,{kind:'vortex',dx:20,dy:-16,vx:3.8,w:18,h:18,dmg:15,life:100,kb:[2.8,-3.8],hs:24,bs:16,launch:1,spark:2}],name:'EVENT HORIZON'} ,
+         ult:mk(BASE.ult,{su:14,ac:4,rc:28,dmg:0,box:[0,0,0,0],noBox:1,name:'SINGULARITY SUPERNOVA',spawn:[14,{kind:'vortex',dx:26,dy:-18,vx:3.2,w:26,h:26,dmg:35,life:120,kb:[4.8,-6],hs:32,bs:22,launch:1,spark:3}]}) } },
   { id:'dethking', atkMul:1.22, kbMul:1.18, name:'DETH KING', title:'REAPER MONARCH', shape:'cube', walk:2.2, back:1.8, jump:-8.0, hw:14, hh:28, stats:[5,5,5],
     drain:0.20, burn:1,
     passive:'SOUL HARVEST', passiveDesc:'Supreme stats. Drains 20% HP on hits and inflicts burning cursed flames.', spName:'HARVEST SCYTHE', spDesc:'Hurls a giant spinning death scythe that shreds through foes.',
     pal:{body:'#ac3232',dark:'#520b10',light:'#e64242',eye:'#ffffff',acc:'#c40a13',acc2:'#ffd700'},
     mv:{ lt:mk(BASE.lt,{dmg:7,name:'SOUL JAB'}), hv:mk(BASE.hv,{dmg:14,name:'CRIMSON REAP'}), aa:mk(BASE.aa,{dmg:11,name:'DEATH DROP'}), da:mk(BASE.da,{su:7,ac:7,rc:16,dmg:22,box:[8,-36,64,4],kb:[4.5,-5.2],hs:28,bs:18,hstop:9,spark:3,launch:1,burn:1,name:'SOUL REAP CLEAVE',mx:[6,14,5],spawn:[8,{kind:'scythe',dx:26,dy:-16,vx:4.2,w:26,h:26,dmg:16,life:80,kb:[3.2,-4],hs:24,bs:16,launch:1,spark:3}]}),
          sp:{su:8,ac:2,rc:20,dmg:0,box:[0,0,0,0],kb:[0,0],hs:0,bs:0,hstop:0,spark:3,noBox:1,
-             spawn:[8,{kind:'scythe',dx:22,dy:-16,vx:4.6,w:24,h:24,dmg:18,life:100,kb:[3.4,-4.2],hs:26,bs:18,launch:1,spark:3}],name:'HARVEST SCYTHE'} } },
+             spawn:[8,{kind:'scythe',dx:22,dy:-16,vx:4.6,w:24,h:24,dmg:18,life:100,kb:[3.4,-4.2],hs:26,bs:18,launch:1,spark:3}],name:'HARVEST SCYTHE'} ,
+         ult:mk(BASE.ult,{su:14,ac:10,rc:28,dmg:42,box:[8,-42,78,6],kb:[5.8,-6.5],hs:36,bs:24,launch:1,burn:1,name:'REAPER MONARCH DOMAIN',mx:[8,20,7],spawn:[14,{kind:'scythe',dx:28,dy:-18,vx:4.8,w:32,h:32,dmg:24,life:110,kb:[4.5,-5.5],hs:30,bs:20,launch:1,spark:3}]}) } },
 ];
 const CHI={}; CH.forEach((c,i)=>{ CHI[c.id]=i; }); if(CHI.aseprite!=null) CHI['aesprite']=CHI.aseprite;
 if(CHI.dethking!=null){ CHI['deathking']=CHI.dethking; CHI['deth_king']=CHI.dethking; }
@@ -249,7 +264,8 @@ function gainMeter(f,v){ f.meter=Math.min(100,f.meter+v*(CH[f.ch].meterMul||1));
 // ---- moves ---------------------------------------------------------
 function startMove(G,i,key){
   const f=G.f[i], C=CH[f.ch], m=C.mv[key];
-  if(key==='sp'){ f.meter-=spCost(f.ch); f.spUsed++; ev(G,{t:'special',i:i,x:f.x,y:f.y-20,ch:f.ch}); }
+  if(key==='ult'){ f.meter=0; f.spUsed+=2; ev(G,{t:'ultimate',i:i,x:f.x,y:f.y-24,ch:f.ch,name:m.name}); G.hitstop=24; G.shake=16; }
+  else if(key==='sp'){ f.meter-=spCost(f.ch); f.spUsed++; ev(G,{t:'special',i:i,x:f.x,y:f.y-20,ch:f.ch}); }
   f.st=S_ATK; f.stT=0; f.mv=key; f.moveT=0; f.moveHit=0; if(f.onGround && !m.mx) f.vx=0;
 }
 function moveFrames(m){ return m.su+m.ac+m.rc; }
@@ -269,6 +285,7 @@ function stepFighter(G,i){
   switch(f.st){
     case S_IDLE: case S_WALK: case S_BLOCK:{
       if(f.st===S_BLOCK&&f.bst>0){ f.vx*=.8; break; }
+      if((m&ID) && (pressed&IC) && f.meter>=100 && G.phase===P_FIGHT){ startMove(G,i,'ult'); break; }
       if(pressed&IC && f.meter>=spCost(f.ch) && G.phase===P_FIGHT){ startMove(G,i,'sp'); break; }
       if((m&ID) && (pressed&(IA|IB)) && f.onGround && C.mv.da){ startMove(G,i,'da'); break; }
       if(pressed&IB){ startMove(G,i,'hv'); break; }
@@ -297,6 +314,7 @@ function stepFighter(G,i){
       if(f.moveHit && f.moveT>=mv.su+1 && !mv.air && G.phase===P_FIGHT){
         if(f.mv==='lt' && (m&ID) && (pressed&(IA|IB)) && C.mv.da){ startMove(G,i,'da'); break; }
         if(f.mv==='lt' && (pressed&IB)){ startMove(G,i,'hv'); break; }
+        if((f.mv==='lt'||f.mv==='hv'||f.mv==='da') && (m&ID) && (pressed&IC) && f.meter>=100){ startMove(G,i,'ult'); break; }
         if((f.mv==='lt'||f.mv==='hv'||f.mv==='da') && (pressed&IC) && f.meter>=spCost(f.ch)){ startMove(G,i,'sp'); break; }
         if(f.mv==='lt' && (pressed&IA) && f.moveT>=mv.su+mv.ac){ startMove(G,i,'lt'); break; }
       }
@@ -482,6 +500,7 @@ function botInput(G,i,level,mem){
   if(f.st===S_JUMP&&CH[f.ch].dj&&!f.dj&&G.ring&&(f.y>GY+6||f.x<G.ring[0]||f.x>G.ring[1])){ return IU|(f.x<240?IR:IL); }
   if(level>0 && danger && Math.random()<skill*0.8 && f.onGround && f.st!==S_ATK){ mem.m=ID; mem.hold=8+((Math.random()*10)|0); return ID; }
   for(const p of G.proj){ if(p.own!==i && Math.abs(p.x-f.x)<120 && f.onGround && Math.random()<skill*.5){ mem.m=IU; mem.hold=2; return IU; } }
+  if(f.meter>=100 && mem.cool<=0 && Math.random()<.06*(level+1)){ mem.cool=50; return IC|ID; }
   if(f.meter>=spCost(f.ch) && mem.cool<=0 && Math.random()<.04*(level+1)){
     const ch=CH[f.ch].id; if((ch==='gloop'&&ad>80)||(ch==='frost'&&ad>100)||(ch==='volt'&&ad>100)||(ch==='ember'&&ad>55&&ad<150)||(ch==='rocky'&&ad<80)||(ch==='void'&&ad<200)||(ch==='ruby'&&ad>50)||(ch==='hatter'&&ad>70)||(ch==='twin'&&ad>90)||(ch==='god'&&ad>40)){ mem.cool=40; return IC; } }
   if(f.st===S_ATK&&f.moveHit&&Math.random()<skill*.4) return Math.random()<.5?IB:IA;
@@ -980,6 +999,13 @@ function processEvents(G,now){
         RS[e.di].flash=3; if(e.stun) RS[e.di].frozen=1; break; }
       case 'block':{ for(let i=0;i<5;i++) P_({x:e.x,y:e.y+rnd(-8,8),vx:e.face*rnd(1,2.5),vy:rnd(-1,1),s:rnd(2,3),c:'#bdeaff',life:12,shrink:1}); P_({kind:'ring',x:e.x,y:e.y,s:2,grow:10,c:'#9ad8ff',life:10}); break; }
       case 'gbreak':{ burst(e.x,e.y,'#bdeaff',16,3.2); P_({kind:'ring',x:e.x,y:e.y,s:4,grow:34,c:'#ffffff',life:18}); P_({kind:'txt',x:e.x,y:e.y-26,vy:-.4,str:'GUARD BREAK',c:'#ffd24a',life:50}); break; }
+      case 'ultimate':{ const pal=skinPal(e.ch,0);
+        P_({kind:'ring',x:e.x,y:e.y,s:8,grow:64,c:'#ffffff',life:28});
+        P_({kind:'ring',x:e.x,y:e.y,s:4,grow:46,c:pal.light,life:24});
+        P_({kind:'ring',x:e.x,y:e.y,s:2,grow:32,c:pal.acc,life:20});
+        burst(e.x,e.y,'#ffd24a',18,3.8,.05); burst(e.x,e.y,pal.light,12,2.8,.05);
+        P_({kind:'txt',x:W/2,y:50,vy:-0.2,str:'★ ULTIMATE: '+e.name+' ★',c:'#ffd24a',life:75,sc:2});
+        SFX.unlock(); break; }
       case 'special':{ const pal=skinPal(e.ch,0); P_({kind:'ring',x:e.x,y:e.y,s:4,grow:36,c:pal.light,life:20}); P_({kind:'ring',x:e.x,y:e.y,s:2,grow:24,c:pal.acc,life:16}); burst(e.x,e.y,pal.acc,10,2.6,.05);
         P_({kind:'txt',x:e.x,y:e.y-34,vy:-.5,str:CH[e.ch].spName,c:pal.light,life:56}); break; }
       case 'blink':{ const pal=skinPal(e.ch,0); burst(e.x,e.y,pal.body,8,2,.05); burst(e.x2,e.y,pal.acc,8,2,.05); P_({kind:'ring',x:e.x2,y:e.y,s:3,grow:22,c:pal.acc,life:14}); break; }
@@ -1157,11 +1183,12 @@ function drawHUD(G,now,names,opts){
     // round pips
     for(let k=0;k<R.wins;k++){ const px=left?bx+((C.name.length*6)+8)+k*9:bx+182-((C.name.length*6)+8)-k*9-6; R_(px,32,7,7,OUT); R_(px+1,33,5,5,k<f.wins?'#ffd24a':'#2a2550'); if(k<f.wins) R_(px+1,33,2,2,'#fff6b0'); }
     // meter
-    const mx=left?14:W-14-150, my=H-16, ready=f.meter>=SPECIAL_COST, mw=Math.round(146*f.meter/100);
-    box(mx-2,my-2,154,12,'#1a1636',OUT,ready?'#ffd24a':'#4a4380');
-    R_(left?mx:mx+146-mw,my,mw,8,ready?(((now/100)|0)%2?pal.acc:pal.light):pal.body);
+    const mx=left?14:W-14-150, my=H-16, ready=f.meter>=SPECIAL_COST, ready100=f.meter>=100, mw=Math.round(146*f.meter/100);
+    box(mx-2,my-2,154,12,'#1a1636',OUT,ready100?(((now/80)|0)%2?'#ff4444':'#ffd24a'):(ready?'#ffd24a':'#4a4380'));
+    R_(left?mx:mx+146-mw,my,mw,8,ready100?(((now/60)|0)%2?'#ffd24a':'#ff5555'):(ready?(((now/100)|0)%2?pal.acc:pal.light):pal.body));
     R_(mx+73,my-1,1,10,'#ffffff90');
-    if(ready) txt(C.spName,left?mx+2:mx+148,my-10,pal.light,1,left?0:2,OUT);
+    if(ready100) txt('★ ULT READY [DOWN+C] ★',left?mx+2:mx+148,my-10,'#ffd24a',1,left?0:2,OUT);
+    else if(ready) txt(C.spName,left?mx+2:mx+148,my-10,pal.light,1,left?0:2,OUT);
   }
   // timer
   box(W/2-18,6,36,22,'#1a1636',OUT,'#4a4380');
@@ -1488,8 +1515,8 @@ function blobHead(ci,sk,x,y,pose,locked){ // little slime at x,y feet
   const f=newFighter(ci,x,1,100); f.y=GY; const o={x:x,y:y,face:1,noShadow:true,pose:pose}; if(locked) o.pal={body:'#2a2550',dark:'#1b1838',light:'#3a3470',eye:'#2a2550',acc:'#2a2550'};
   drawSlime(f,0,NOW,sk,o); }
 function previewFighter(ci,t){ // cycles idle / light / heavy / special to show the slime off
-  const C=CH[ci], f=newFighter(ci,0,1,100); f.y=GY; const k=t%360; f.stT=t;
-  const seq=[['lt',70],['hv',120],['da',180],['sp',250]];
+  const C=CH[ci], f=newFighter(ci,0,1,100); f.y=GY; const k=t%420; f.stT=t;
+  const seq=[['lt',60],['hv',110],['da',160],['sp',220],['ult',290]];
   for(const [m,s] of seq){ const mv=C.mv[m], tot=mv.su+mv.ac+mv.rc; if(k>=s&&k<s+tot){ f.st=S_ATK; f.mv=m; f.moveT=k-s; f.onGround=1; } }
   return f; }
 function drawPreview(ci,sk,x,y,t,locked){ const f=previewFighter(ci,t); const rs=RS[0]; const P=slimeAnim(f,CH[ci],NOW,rs); const o={x:x,y:y+P.oy*0,face:1,noShadow:true,pose:P,previewWeapon:true};
@@ -1599,7 +1626,7 @@ function titleRender(){
   if(((NOW/500)|0)%2) txt('PRESS START',W/2,200,'#ffffff',2,1,OUT);
   txt('ENTER / SPACE / J / TAP',W/2,222,'#9ad8ff',1,1,OUT);
   hot(0,0,W,H,()=>{ SFX.ok(); setScene('menu'); });
-  txt('V1.8 (WEAPONS & MASTERY QUESTS)',W-6,H-10,'#ffd24a',1,2);
+  txt('V1.9 (LEVEL 2 ULTIMATES & WEAPONS)',W-6,H-10,'#ffd24a',1,2);
 }
 
 // ---- scene: menu ---------------------------------------------------------------------------
@@ -1755,7 +1782,7 @@ function selectRender(){
       box(px+pw-68, py+4, 62, 18, sl.ready?'#1d3a2a':'#2d2762', OUT, sl.ready?'#5fd35f':'#ffd24a');
       txt(sl.ready?'READY!':'PICK [F]', px+pw-37, py+9, sl.ready?'#5fd35f':'#ffd24a', 1, 1, OUT);
       hot(px+pw-70, py+2, 66, 22, ()=>{ selectConfirm(s); });
-      txt('SPECIAL: '+C.spName,tx,py+17,'#ffe45a',1,0);
+      txt('SPECIAL: '+C.spName+'   ULT: '+(C.mv.ult?C.mv.ult.name:'---')+' [DOWN+C]',tx,py+17,'#ffe45a',1,0);
       const wpUn = weaponUnlocked(ci), wpObj = WEAPONS[C.id];
       const wpEq = wpUn && (!SAVE.weapons || SAVE.weapons[C.id] !== 0);
       if(wpUn){
