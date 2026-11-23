@@ -1214,9 +1214,10 @@ function drawHUD(G,now,names,opts){
 const SAVE_KEY='slimebrawlers_v1';
 const SEVEN_DAYS = 7 * 24 * 3600 * 1000;
 const BAKED_SAVE = {
-  done: {"q_dethking":1,"q_s_hatter1":1,"q_s_twin1":1,"q_gloop":1,"q_volt":1,"q_ember":1,"q_frost":1,"q_s_ruby1":1,"q_s_gloop1":1,"q_twin":1,"q_rocky":1,"q_void":1,"q_s_volt1":1,"q_s_god1":1,"q_god":1,"q_s_void1":1,"q_s_ember1":1,"q_s_frost1":1,"q_s_gloop2":1,"q_s_rocky1":1,"q_nova":1},
-  stats: {"wins":50,"played":74,"blocks":374,"specials":336,"perfects":15,"arcade":1,"sumoWins":4,"ringouts":9,"combo":32,"survival":5,"pixelWins":5,"aseSkinWins":2,"novaWinsQ":5,"novaWins":2,"dethWins":0,"dethWinsQ":50},
+  done: {"q_dethking":1,"q_s_hatter1":1,"q_s_twin1":1,"q_gloop":1,"q_volt":1,"q_ember":1,"q_frost":1,"q_s_ruby1":1,"q_s_gloop1":1,"q_twin":1,"q_rocky":1,"q_void":1,"q_s_volt1":1,"q_s_god1":1,"q_god":1,"q_s_void1":1,"q_s_ember1":1,"q_s_frost1":1,"q_s_gloop2":1,"q_s_rocky1":1,"q_nova":1,"q_w_ruby":1,"q_w_hatter":1,"q_w_twin":1,"q_w_god":1,"q_w_gloop":1,"q_w_ember":1,"q_w_frost":1,"q_w_rocky":1,"q_w_volt":1,"q_w_jack":1,"q_w_void":1,"q_w_aseprite":1,"q_w_nova":1,"q_w_dethking":1},
+  stats: {"wins":50,"played":74,"blocks":374,"specials":336,"perfects":15,"arcade":1,"sumoWins":4,"ringouts":9,"combo":32,"survival":5,"pixelWins":5,"aseSkinWins":3,"novaWinsQ":5,"novaWins":3,"dethWins":3,"dethWinsQ":50,"rubyWins":3,"hatterWins":3,"twinWins":3,"godWins":3,"gloopWins":3,"emberWins":3,"frostWins":3,"rockyWins":3,"voltWins":3,"jackWins":3,"voidWins":3},
   skin: {"ruby":1,"hatter":1,"twin":1,"god":1,"gloop":2,"ember":1,"frost":1,"rocky":1,"volt":1,"void":1,"jack":0,"aseprite":0,"aesprite":0,"nova":1,"dethking":0},
+  weapons: {"ruby":1,"hatter":1,"twin":1,"god":1,"gloop":1,"ember":1,"frost":1,"rocky":1,"volt":1,"jack":1,"void":1,"aseprite":1,"nova":1,"dethking":1},
   sound: 1, devAll: 0, pid: "blv6q15u3xbovku9ah5s", name: "YOUR NAME", nameAuto: 0, coins: 3, server: ""
 };
 let SAVE = JSON.parse(JSON.stringify(BAKED_SAVE));
@@ -1229,6 +1230,7 @@ try {
       SAVE.stats = Object.assign({}, BAKED_SAVE.stats, o.stats || {});
       SAVE.done = Object.assign({}, BAKED_SAVE.done, o.done || {});
       SAVE.skin = Object.assign({}, BAKED_SAVE.skin, o.skin || {});
+      SAVE.weapons = Object.assign({}, BAKED_SAVE.weapons, o.weapons || {});
     }
   }
   // Auto-verify Nova and Deth King quest completions on load
@@ -1241,6 +1243,14 @@ try {
   if (dWins >= 50 || (SAVE.stats.wins || 0) >= 50) {
     SAVE.done['q_dethking'] = 1;
     if (SAVE.skin.dethking == null) SAVE.skin.dethking = 0;
+  }
+
+  // Ensure all 14 weapons and weapon quests are saved and unlocked
+  if (!SAVE.weapons) SAVE.weapons = {};
+  const ALL_WEAPONS = ['ruby','hatter','twin','god','gloop','ember','frost','rocky','volt','jack','void','aseprite','nova','dethking'];
+  for (const w of ALL_WEAPONS) {
+    SAVE.done['q_w_' + w] = 1;
+    if (SAVE.weapons[w] === undefined || SAVE.weapons[w] === null) SAVE.weapons[w] = 1;
   }
 
   // Ensure Lich Ascendancy and Golden Dynasty skin quests are NOT pre-completed (must win matches as Deth King)
@@ -1375,7 +1385,13 @@ function checkQuests(){
     const statVal = (q.stat==='novaWinsQ'||q.id==='q_nova' ? Math.max(SAVE.stats.novaWinsQ||0, SAVE.stats.wins||0) : (q.id==='q_dethking' ? Math.max(SAVE.stats.wins||0, SAVE.stats.dethWinsQ||0) : (SAVE.stats[q.stat]||0)));
     if(!SAVE.done[q.id] && statVal >= q.goal){
       if(q.reward.slime==='jack'){ const dur=(q.reward.days||7)*24*3600*1000; SAVE.jackExpires=Date.now()+dur; SAVE.done[q.id]=SAVE.jackExpires; }
-      else { SAVE.done[q.id]=1; }
+      else {
+        SAVE.done[q.id]=1;
+        if(q.reward.weapon){
+          SAVE.weapons = SAVE.weapons || {};
+          if(SAVE.weapons[q.reward.weapon] !== 0) SAVE.weapons[q.reward.weapon] = 1;
+        }
+      }
       out.push(q);
     }
   }
@@ -1397,6 +1413,8 @@ function weaponUnlocked(ci){
     const statVal = (SAVE.stats[q.stat]||0);
     if(statVal >= q.goal){
       SAVE.done[q.id] = 1;
+      SAVE.weapons = SAVE.weapons || {};
+      if(SAVE.weapons[id] !== 0) SAVE.weapons[id] = 1;
       save();
       return true;
     }
@@ -1797,7 +1815,7 @@ function selectRender(){
         if(wReady){
           box(px+pw-144, py+4, 72, 18, '#1d3a2a', OUT, '#5fd35f');
           txt('CLAIM WEAPON', px+pw-108, py+9, '#5fd35f', 1, 1, OUT);
-          hot(px+pw-146, py+2, 76, 22, ()=>{ SAVE.done[wq.id]=1; save(); SFX.unlock(); });
+          hot(px+pw-146, py+2, 76, 22, ()=>{ SAVE.done[wq.id]=1; SAVE.weapons=SAVE.weapons||{}; SAVE.weapons[C.id]=1; save(); SFX.unlock(); });
         } else {
           box(px+pw-144, py+4, 72, 18, '#2d2762', OUT, '#ffd24a');
           txt('START QUEST', px+pw-108, py+9, '#ffd24a', 1, 1, OUT);
