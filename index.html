@@ -240,7 +240,7 @@ function newFighter(ci,x,face,hpMax){
   const cid=CH[ci].id;
   const wpEquipped = weaponUnlocked(ci) && (!SAVE.weapons || SAVE.weapons[cid] !== 0);
   return {ch:ci,x:x,y:GY,vx:0,vy:0,face:face,hp:hpMax,hpMax:hpMax,meter:0,guard:0,st:S_IDLE,stT:0,mv:'',moveT:0,moveHit:0,hs:0,bst:0,inv:0,
-          combo:0,onGround:1,pin:0,airUsed:0,dj:0,wins:0,dmgTaken:0,hits:0,spUsed:0,blocks:0,maxCombo:0,slow:0,burn:0,burnT:0,pct:0,perfects:0,drained:0,
+          combo:0,onGround:1,pin:0,airUsed:0,dj:0,wins:0,dmgTaken:0,hits:0,spUsed:0,blocks:0,maxCombo:0,slow:0,parryWindow:0,burn:0,burnT:0,pct:0,perfects:0,drained:0,
           wp: wpEquipped ? 1 : 0};
 }
 function newMatch(c0,c1,seed,stage,rules){
@@ -275,6 +275,8 @@ function stepFighter(G,i){
   let m=G.inp[i]; if(G.phase!==P_FIGHT) m=0;
   const pr=f.pin; f.pin=m; const pressed=m&~pr;
   f.stT++; if(f.inv>0) f.inv--; if(f.slow>0) f.slow--;
+  if(f.parryWindow>0) f.parryWindow--;
+  if((pressed&ID) && f.onGround){ f.parryWindow=8; }
   if(C.regen&&G.phase===P_FIGHT&&!R.sumo&&f.hp>0&&f.hp<f.hpMax&&G.frame%C.regen===0&&f.st!==S_FALL&&f.st!==S_KO) f.hp++;
   if(f.burn>0&&G.phase===P_FIGHT){ if(--f.burnT<=0){ f.burnT=24; f.burn--; if(R.sumo) f.pct+=1; else if(f.hp>1) f.hp--; ev(G,{t:'burn',x:f.x,y:f.y-20}); } }
   const spd=f.slow>0?.55:1;
@@ -291,7 +293,7 @@ function stepFighter(G,i){
       if(pressed&IB){ startMove(G,i,'hv'); break; }
       if(pressed&IA){ startMove(G,i,'lt'); break; }
       if(pressed&IU && f.onGround){ f.vy=C.jump*(f.slow>0?.88:1); f.vx=dir*C.walk*spd; f.onGround=0; f.airUsed=0; f.dj=0; setSt(f,S_JUMP); ev(G,{t:'jump',x:f.x,y:f.y}); break; }
-      if(m&ID){ f.st=S_BLOCK; f.vx=0; break; }
+      if(m&ID){ if(f.st!==S_BLOCK) setSt(f,S_BLOCK); f.vx=0; break; }
       f.vx=dir*(dir===f.face?C.walk:C.back)*spd;
       if(dir){ if(f.st!==S_WALK) setSt(f,S_WALK); } else if(f.st!==S_IDLE) setSt(f,S_IDLE);
       break; }
@@ -366,8 +368,33 @@ function doKO(G,ai,di,ring){
 function resolveHit(G,ai,di,mv,hx,hy,isProj){
   const a=G.f[ai], d=G.f[di], R=G.rules, AC=CH[a.ch], DC=CH[d.ch];
   if(d.inv>0||d.st===S_KO||d.st===S_DOWN||d.st===S_GETUP||d.st===S_FALL||G.phase!==P_FIGHT) return false;
-  const blocking=(d.st===S_BLOCK) && d.onGround;
   const face=isProj?mv.face:a.face;
+  // PERFECT PARRY CHECK: Just tapped Block within 8 frames, or entering S_BLOCK <= 6 frames
+  if(d.onGround && (d.parryWindow > 0 || (d.st===S_BLOCK && d.stT <= 6))){
+    d.parryWindow = 0;
+    d.blocks++;
+    gainMeter(d, 15);
+    G.hitstop = 18;
+    G.shake = 10;
+    ev(G, {t:'parry', x:hx, y:hy, di:di, ai:ai, face:face});
+    if(!isProj){
+      // Stumble & punish the attacker
+      a.st = S_STUN; a.stT = 0; a.hs = 28; a.bst = 0;
+      a.vx = -face * 3.5;
+    } else {
+      // Reflect projectile back!
+      if(mv.vx && Math.abs(mv.vx) > 0.1){
+        mv.own = di;
+        mv.vx = -mv.vx * 1.35;
+        mv.face = -mv.face;
+        mv.dmg = Math.round((mv.dmg||10) * 1.3);
+        mv.life = Math.max(mv.life||60, 60);
+        return false; // keeps projectile alive flying back
+      }
+    }
+    return true; // attack absorbed
+  }
+  const blocking=(d.st===S_BLOCK) && d.onGround;
   if(blocking){
     const chip=Math.max(1,Math.round(mv.dmg*.14));
     if(R.sumo) d.pct+=chip; else d.hp=Math.max(1,d.hp-chip);
@@ -451,7 +478,30 @@ function simStep(G,in0,in1){
       if(mv.noBox||a.moveHit) continue; const t=a.moveT-1; if(t<mv.su||t>=mv.su+mv.ac) continue;
       const hb=hitbox(a,mv), d=G.f[1-i], hh=CH[d.ch].hh;
       if(ovl(hb,hurtbox(d))) hit.push([i,mv,(Math.max(hb[0],d.x-12)+Math.min(hb[2],d.x+12))/2,(Math.max(hb[1],d.y-hh)+Math.min(hb[3],d.y))/2]); }
-    for(const h of hit){ const a=G.f[h[0]]; if(resolveHit(G,h[0],1-h[0],h[1],h[2],h[3],false)) a.moveHit=1; }
+
+    // ATTACK CLASH CHECK: Both fighters active in attacks and hitboxes collide or mutual hit
+    let clashed=false;
+    const f0=G.f[0], f1=G.f[1];
+    if(f0.st===S_ATK && f1.st===S_ATK && !f0.moveHit && !f1.moveHit){
+      const m0=CH[f0.ch].mv[f0.mv], m1=CH[f1.ch].mv[f1.mv];
+      const t0=f0.moveT-1, t1=f1.moveT-1;
+      if(m0 && m1 && !m0.noBox && !m1.noBox && t0>=m0.su && t0<m0.su+m0.ac && t1>=m1.su && t1<m1.su+m1.ac){
+        const hb0=hitbox(f0,m0), hb1=hitbox(f1,m1);
+        if(ovl(hb0,hb1) || hit.length===2){
+          clashed=true;
+          f0.moveHit=1; f1.moveHit=1;
+          f0.vx=-f0.face*4.6; f1.vx=-f1.face*4.6;
+          G.hitstop=18; G.shake=14;
+          gainMeter(f0,10); gainMeter(f1,10);
+          const cx=(f0.x+f1.x)/2, cy=(f0.y+f1.y)/2-18;
+          ev(G,{t:'clash',x:cx,y:cy});
+          setSt(f0,S_IDLE); setSt(f1,S_IDLE); f0.mv=''; f1.mv='';
+        }
+      }
+    }
+    if(!clashed){
+      for(const h of hit){ const a=G.f[h[0]]; if(resolveHit(G,h[0],1-h[0],h[1],h[2],h[3],false)) a.moveHit=1; }
+    }
   }
   stepProj(G);
   // ring-out (sumo)
@@ -997,6 +1047,20 @@ function processEvents(G,now){
         if(k>=1) P_({kind:'ring',x:e.x,y:e.y,s:3,grow:16+k*8,c:'#ffffff',life:14});
         P_({kind:'txt',x:e.x+rnd(-4,4),y:e.y-14,vy:-.7,str:String(e.dmg),c:e.launch?'#ffd24a':'#ffffff',life:36,sc:1});
         RS[e.di].flash=3; if(e.stun) RS[e.di].frozen=1; break; }
+      case 'parry':{
+        P_({kind:'ring',x:e.x,y:e.y,s:6,grow:58,c:'#00ffff',life:22});
+        P_({kind:'ring',x:e.x,y:e.y,s:2,grow:40,c:'#ffffff',life:18});
+        burst(e.x,e.y,'#00ffff',20,4.2,.05);
+        burst(e.x,e.y,'#ffffff',12,2.8,.05);
+        P_({kind:'txt',x:e.x,y:e.y-26,vy:-0.35,str:'★ PARRY! ★',c:'#00ffff',life:65,sc:2});
+        SFX.parry(); break; }
+      case 'clash':{
+        P_({kind:'ring',x:e.x,y:e.y,s:8,grow:64,c:'#ffd24a',life:24});
+        P_({kind:'ring',x:e.x,y:e.y,s:3,grow:44,c:'#ffffff',life:18});
+        burst(e.x,e.y,'#ffd24a',24,4.5,.05);
+        burst(e.x,e.y,'#ffffff',14,3.0,.05);
+        P_({kind:'txt',x:e.x,y:e.y-26,vy:-0.35,str:'⚔️ CLASH! ⚔️',c:'#ffd24a',life:65,sc:2});
+        SFX.clash(); break; }
       case 'block':{ for(let i=0;i<5;i++) P_({x:e.x,y:e.y+rnd(-8,8),vx:e.face*rnd(1,2.5),vy:rnd(-1,1),s:rnd(2,3),c:'#bdeaff',life:12,shrink:1}); P_({kind:'ring',x:e.x,y:e.y,s:2,grow:10,c:'#9ad8ff',life:10}); break; }
       case 'gbreak':{ burst(e.x,e.y,'#bdeaff',16,3.2); P_({kind:'ring',x:e.x,y:e.y,s:4,grow:34,c:'#ffffff',life:18}); P_({kind:'txt',x:e.x,y:e.y-26,vy:-.4,str:'GUARD BREAK',c:'#ffd24a',life:50}); break; }
       case 'ultimate':{ const pal=skinPal(e.ch,0);
@@ -1434,6 +1498,8 @@ function noise(dur,vol,fc,delay){ if(!AC||!SAVE.sound) return; const t=AC.curren
 const SFX={
   hit(k){ noise(.08+k*.04,.25+k*.05,1800+k*600); tone(180-k*30,60,.1,'square',.14); },
   block(){ tone(520,300,.06,'square',.1); noise(.05,.12,3000); },
+  parry(){ tone(1200,1600,.12,'sine',.2); tone(800,1400,.15,'triangle',.15,.02); noise(.06,.15,4500); },
+  clash(){ tone(240,80,.2,'sawtooth',.22); tone(880,440,.12,'square',.18); noise(.18,.3,3200); },
   gbreak(){ tone(900,120,.35,'sawtooth',.16); noise(.25,.25,2500); },
   jump(){ tone(260,520,.1,'square',.07); },
   land(){ noise(.07,.1,600); },
@@ -1644,7 +1710,7 @@ function titleRender(){
   if(((NOW/500)|0)%2) txt('PRESS START',W/2,200,'#ffffff',2,1,OUT);
   txt('ENTER / SPACE / J / TAP',W/2,222,'#9ad8ff',1,1,OUT);
   hot(0,0,W,H,()=>{ SFX.ok(); setScene('menu'); });
-  txt('V1.9 (LEVEL 2 ULTIMATES & WEAPONS)',W-6,H-10,'#ffd24a',1,2);
+  txt('V2.0 (PARRY, CLASH & ULTIMATES)',W-6,H-10,'#ffd24a',1,2);
 }
 
 // ---- scene: menu ---------------------------------------------------------------------------
@@ -2114,7 +2180,7 @@ function questsRender(){
 // ---- scene: how to play ----------------------------------------------------------------------------------
 const HOW=[
  {t:'CONTROLS',l:['P1  MOVE A D   JUMP W   BLOCK S','    CLICK = BUMP   RIGHT CLICK = SPLAT','    ABILITY: H OR MIDDLE CLICK','','P2  MOVE <- ->  JUMP UP  BLOCK DOWN','    BUMP K   SPLAT L   ABILITY ;','','GAMEPAD: D-PAD/STICK, X=BUMP','Y/B=SPLAT, BUMPER=ABILITY','ESC = PAUSE']},
- {t:'FIGHTING',l:['BUMP IS FAST. SPLAT HITS HARD.','BUMP THEN SPLAT = COMBO.','','HOLD DOWN TO BLOCK. TOO MUCH','BLOCKING BREAKS YOUR GUARD!','','LAND AND TAKE HITS TO FILL THE','METER. AT HALF METER USE YOUR','SLIME ABILITY (COSTS 50).']},
+ {t:'FIGHTING',l:['BUMP IS FAST. SPLAT HITS HARD.','BUMP THEN SPLAT = COMBO.','','TAP BLOCK ON HIT: PERFECT PARRY!','STUNS ENEMY & REFLECTS MISSILES!','','ATTACK CLASH: MUTUAL ATTACKS','CLASH WITH SPARKS & RECOIL!','','METER: AT 50% = SPECIAL [C].','AT 100% = LEVEL 2 ULTIMATE [DOWN+C]!']},
  {t:'MODES',l:['VERSUS: BEST OF 3, 2P OR CPU','ARCADE: 6 FIGHTS, BOSS AT THE END','SURVIVAL: ENDLESS, HP CARRIES','SUMO: DAMAGE % - RING OUT TO WIN','FRENZY: METER FILLS ITSELF','ONLINE: SHARE A ROOM CODE','TRAINING: INFINITE EVERYTHING','','FINISH QUESTS TO UNLOCK SLIMES!']},
 ];
 function howUpdate(){ const n=navOf(); if(n&IR||anyOk()){ if(howPage<HOW.length-1){ howPage++; SFX.ui(); } else { setScene('menu'); SFX.back(); } } if(n&IL&&howPage>0){ howPage--; SFX.ui(); } if(anyBack()){ SFX.back(); setScene('menu'); } }
