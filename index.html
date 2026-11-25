@@ -1282,7 +1282,7 @@ const BAKED_SAVE = {
   stats: {"wins":50,"played":74,"blocks":374,"specials":336,"perfects":15,"arcade":1,"sumoWins":4,"ringouts":9,"combo":32,"survival":5,"pixelWins":5,"aseSkinWins":3,"novaWinsQ":5,"novaWins":3,"dethWins":3,"dethWinsQ":50,"rubyWins":3,"hatterWins":3,"twinWins":3,"godWins":3,"gloopWins":3,"emberWins":3,"frostWins":3,"rockyWins":3,"voltWins":3,"jackWins":3,"voidWins":3},
   skin: {"ruby":1,"hatter":1,"twin":1,"god":1,"gloop":2,"ember":1,"frost":1,"rocky":1,"volt":1,"void":1,"jack":0,"aseprite":0,"aesprite":0,"nova":1,"dethking":0},
   weapons: {"ruby":1,"hatter":1,"twin":1,"god":1,"gloop":1,"ember":1,"frost":1,"rocky":1,"volt":1,"jack":1,"void":1,"aseprite":1,"nova":1,"dethking":1},
-  sound: 1, devAll: 0, pid: "blv6q15u3xbovku9ah5s", name: "YOUR NAME", nameAuto: 0, coins: 3, server: ""
+  sound: 1, pid: "blv6q15u3xbovku9ah5s", name: "YOUR NAME", nameAuto: 0, coins: 3, server: ""
 };
 let SAVE = JSON.parse(JSON.stringify(BAKED_SAVE));
 try {
@@ -1309,6 +1309,7 @@ try {
     if (SAVE.skin.dethking == null) SAVE.skin.dethking = 0;
   }
 
+  delete SAVE.devAll;
   // Ensure all 14 weapons and weapon quests are saved and unlocked
   if (!SAVE.weapons) SAVE.weapons = {};
   const ALL_WEAPONS = ['ruby','hatter','twin','god','gloop','ember','frost','rocky','volt','jack','void','aseprite','nova','dethking'];
@@ -1391,7 +1392,6 @@ function jackTimeStr(){
   return d>0?(d+'d '+h+'h'):(h+'h '+m+'m');
 }
 function slimeUnlocked(ci){
-  if(SAVE.devAll) return true;
   const id=CH[ci].id;
   if(id==='ruby'||id==='hatter') return true;
   if(id==='dethking'){
@@ -1427,7 +1427,7 @@ function slimeUnlocked(ci){
   });
 }
 function skinUnlocked(ci,sk){
-  if(SAVE.devAll||!sk) return true;
+  if(!sk) return true;
   const id=CH[ci].id;
   return QUESTS.some(q=>{
     if(!q.reward.skin || q.reward.skin[0]!==id || q.reward.skin[1]!==sk) return false;
@@ -1468,7 +1468,6 @@ function rewardText(q){
   return q.reward.slime?CH[CHI[q.reward.slime]].name+' SLIME':CH[CHI[q.reward.skin[0]]].name+' '+SKINS[q.reward.skin[0]][q.reward.skin[1]].n+' SKIN';
 }
 function weaponUnlocked(ci){
-  if(SAVE.devAll) return true;
   const id=CH[ci].id;
   const qId='q_w_'+id;
   if(SAVE.done[qId] || (SAVE.weapons && SAVE.weapons[id])) return true;
@@ -2057,12 +2056,7 @@ function questsUpdate(){
     if(questIdx >= questScroll + 7) questScroll = questIdx - 6;
     SFX.ui();
   }
-  if(keysDown.KeyU && !questsUpdate.u){
-    SAVE.devAll = SAVE.devAll ? 0 : 1;
-    save();
-    SFX.ok();
-  }
-  questsUpdate.u = keysDown.KeyU;
+
   if(anyBack()){
     SFX.back();
     setScene('menu');
@@ -2086,10 +2080,6 @@ function questsRender(){
 
   // Title
   txt('QUESTS & CHALLENGES', 86, 12, '#ffd24a', 2, 0, OUT);
-  // Dev Mode toggle button
-  box(256, 8, 82, 22, SAVE.devAll ? '#3a1d1d' : '#1d273a', OUT, SAVE.devAll ? '#ff5a5a' : '#6a64a8');
-  txt(SAVE.devAll ? 'DEV: ON [U]' : 'DEV: OFF [U]', 297, 14, SAVE.devAll ? '#ff5a5a' : '#9ad8ff', 1, 1, OUT);
-  hot(254, 6, 86, 26, ()=>{ SAVE.devAll = SAVE.devAll ? 0 : 1; save(); SFX.ok(); });
 
   // Status & Top-Right Back Button
   const done=Object.keys(SAVE.done).length;
