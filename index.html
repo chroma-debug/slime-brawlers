@@ -2980,93 +2980,58 @@ function checkQuests(){
 // ---- Daily Quests and Status / Level System ---------------------------------------------
 
 const DAILY_POOL = [
-
   { id: 'dq_win', name: 'DAILY TRIUMPH', desc: 'WIN 1 MATCH AS ANY SLIME', stat: 'd_win', goal: 1 },
-
-  { id: 'dq_combo', name: 'COMBO ARTIST', desc: 'LAND A 4-HIT COMBO', stat: 'd_combo', goal: 4 },
-
-  { id: 'dq_parry', name: 'PERFECT REFLEX', desc: 'EXECUTE 2 PERFECT PARRIES', stat: 'd_parry', goal: 2 },
-
+  { id: 'dq_combo4', name: 'COMBO ARTIST', desc: 'LAND A 4-HIT COMBO', stat: 'd_combo', goal: 4 },
+  { id: 'dq_combo6', name: 'COMBO MASTER', desc: 'LAND A 6-HIT COMBO', stat: 'd_combo', goal: 6 },
+  { id: 'dq_parry1', name: 'PERFECT REFLEX', desc: 'EXECUTE 1 PERFECT PARRY', stat: 'd_parry', goal: 1 },
+  { id: 'dq_parry3', name: 'SHADOW COUNTER', desc: 'EXECUTE 3 PERFECT PARRIES', stat: 'd_parry', goal: 3 },
   { id: 'dq_ult', name: 'SUPERNOVA BURST', desc: 'UNLEASH 1 LEVEL 2 ULTIMATE', stat: 'd_ult', goal: 1 },
-
+  { id: 'dq_ult2', name: 'MAX OVERDRIVE', desc: 'UNLEASH 2 LEVEL 2 ULTIMATES', stat: 'd_ult', goal: 2 },
   { id: 'dq_clash', name: 'BLADE COLLISION', desc: 'TRIGGER 1 ATTACK CLASH', stat: 'd_clash', goal: 1 },
-
+  { id: 'dq_clash2', name: 'STEEL RIVALRY', desc: 'TRIGGER 2 ATTACK CLASHES', stat: 'd_clash', goal: 2 },
   { id: 'dq_specials', name: 'TECH MASTERY', desc: 'USE 3 SPECIAL ABILITIES', stat: 'd_special', goal: 3 },
-
+  { id: 'dq_specials6', name: 'ABILITY FRENZY', desc: 'USE 6 SPECIAL ABILITIES', stat: 'd_special', goal: 6 },
   { id: 'dq_blocks', name: 'UNBREAKABLE', desc: 'BLOCK 5 INCOMING ATTACKS', stat: 'd_block', goal: 5 },
-
-  { id: 'dq_ko', name: 'RING EMPEROR', desc: 'RING OUT OR KO AN OPPONENT', stat: 'd_ko', goal: 1 }
-
+  { id: 'dq_blocks10', name: 'IRON FORTRESS', desc: 'BLOCK 10 INCOMING ATTACKS', stat: 'd_block', goal: 10 },
+  { id: 'dq_ko', name: 'RING EMPEROR', desc: 'RING OUT OR KO AN OPPONENT', stat: 'd_ko', goal: 1 },
+  { id: 'dq_ko3', name: 'TOTAL DOMINATION', desc: 'KO OR RING OUT 3 OPPONENTS', stat: 'd_ko', goal: 3 },
+  { id: 'dq_win2', name: 'DOUBLE CHAMPION', desc: 'WIN 2 MATCHES AS ANY SLIME', stat: 'd_win', goal: 2 }
 ];
 
-
-
 function getDailyDateKey(){
-
   const d = new Date();
-
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-
 }
 
-
-
 function getDailyQuests(){
-
   const dateKey = getDailyDateKey();
-
-  if(!SAVE.daily || SAVE.daily.date !== dateKey){
-
+  if(!SAVE.daily || SAVE.daily.date !== dateKey || (SAVE.daily.quests && SAVE.daily.quests.length < 10)){
     let h = 0;
-
     for(let i=0; i<dateKey.length; i++) h = ((h << 5) - h + dateKey.charCodeAt(i)) | 0;
-
     h = Math.abs(h);
-
     const quests = [];
-
     const used = [];
-
-    for(let step=0; used.length < 3 && step < 30; step++){
-
-      const idx = (h + step * 3 + step * step) % DAILY_POOL.length;
-
+    for(let step=0; used.length < 10 && step < 100; step++){
+      const idx = (h + step * 7 + step * step) % DAILY_POOL.length;
       if(!used.includes(idx)){
-
         used.push(idx);
-
         const t = DAILY_POOL[idx];
-
         quests.push({
-
           id: t.id + '_' + dateKey,
-
           baseId: t.id,
-
           name: t.name,
-
           desc: t.desc,
-
           stat: t.stat,
-
           goal: t.goal,
-
           prog: 0
-
         });
-
       }
-
     }
-
-    SAVE.daily = { date: dateKey, quests: quests, claimed: {} };
-
+    const oldClaimed = (SAVE.daily && SAVE.daily.date === dateKey) ? (SAVE.daily.claimed || {}) : {};
+    SAVE.daily = { date: dateKey, quests: quests, claimed: oldClaimed };
     save();
-
   }
-
   return SAVE.daily;
-
 }
 
 
@@ -4369,436 +4334,239 @@ function launchQuest(q){
 
 
 let questTab = 'daily';
-
-let dailyIdx = 0;
-
-
+let dailyIdx = 0, dailyScroll = 0;
 
 function questsUpdate(){
-
   const n = navOf();
-
   if(questTab === 'daily'){
-
     const daily = getDailyQuests();
-
-    if(n & IU){ if(dailyIdx > 0) dailyIdx--; SFX.ui(); }
-
-    if(n & ID){ if(dailyIdx < daily.quests.length - 1) dailyIdx++; SFX.ui(); }
-
-    if(anyOk()){
-
-      const dq = daily.quests[dailyIdx];
-
-      if(dq){
-
-        if(dq.prog >= dq.goal && !daily.claimed[dq.id]){
-
-          claimDailyQuest(dq.id);
-
-        } else {
-
-          startRandomDailyMatch();
-
-        }
-
-      }
-
-    }
-
-  } else {
-
-    const maxIdx = QUESTS.length - 1;
-
+    const maxIdx = daily.quests.length - 1;
     if(n & IU){
-
-      if(questIdx > 0) questIdx--;
-
-      if(questIdx < questScroll) questScroll = questIdx;
-
+      if(dailyIdx > 0) dailyIdx--;
+      if(dailyIdx < dailyScroll) dailyScroll = dailyIdx;
       SFX.ui();
-
     }
-
     if(n & ID){
-
-      if(questIdx < maxIdx) questIdx++;
-
-      if(questIdx >= questScroll + 7) questScroll = questIdx - 6;
-
+      if(dailyIdx < maxIdx) dailyIdx++;
+      if(dailyIdx >= dailyScroll + 4) dailyScroll = dailyIdx - 3;
       SFX.ui();
-
     }
-
     if(anyOk()){
-
-      const q = QUESTS[questIdx];
-
-      if(q) launchQuest(q);
-
-      else { SFX.back(); setScene('menu'); }
-
+      const dq = daily.quests[dailyIdx];
+      if(dq){
+        if(dq.prog >= dq.goal && !daily.claimed[dq.id]){
+          claimDailyQuest(dq.id);
+        } else {
+          startRandomDailyMatch();
+        }
+      }
     }
-
+  } else {
+    const maxIdx = QUESTS.length - 1;
+    if(n & IU){
+      if(questIdx > 0) questIdx--;
+      if(questIdx < questScroll) questScroll = questIdx;
+      SFX.ui();
+    }
+    if(n & ID){
+      if(questIdx < maxIdx) questIdx++;
+      if(questIdx >= questScroll + 7) questScroll = questIdx - 6;
+      SFX.ui();
+    }
+    if(anyOk()){
+      const q = QUESTS[questIdx];
+      if(q) launchQuest(q);
+      else { SFX.back(); setScene('menu'); }
+    }
   }
-
-
 
   if(anyBack()){
-
     SFX.back();
-
     setScene('menu');
-
   }
-
 }
-
-
 
 function startRandomDailyMatch(){
-
   run = newRun('versus');
-
   run.names = ['PLAYER 1', 'CPU'];
-
   run.skins = [SAVE.skin[CH[sel[0].ci].id] || 0, 0];
-
   const others = [];
-
   for(let i=0; i<CH.length; i++) if(i !== sel[0].ci) others.push(i);
-
   sel[1].ci = others[(Math.random()*others.length)|0];
-
   run.stage = (Math.random()*STAGES.length)|0;
-
   run.cpu = [false, true];
-
   run.lvl = [0, 1];
-
   SFX.ok();
-
   startMatch();
-
 }
 
-
-
 function questsRender(){
-
   R_(0,0,W,H,'#14102c');
-
   for(let i=0;i<10;i++) R_(0,i*28+((NOW/70)%28|0)-28,W,1,'#1c1738');
 
-
-
   // Prominent Back Button (Top Left)
-
   box(10, 8, 62, 22, '#2d2762', OUT, '#ffd24a');
-
   txt('< BACK', 41, 14, '#ffd24a', 1, 1, OUT);
-
   hot(6, 4, 70, 28, ()=>{ SFX.back(); setScene('menu'); });
 
-
-
   // Title
-
   txt('MISSIONS & CHALLENGES', 80, 12, '#ffd24a', 2, 0, OUT);
 
-
-
   // Status & Top-Right Level Button
-
   box(W-145, 8, 135, 22, '#221d4a', OUT, '#ffd24a');
-
   txt('LV.' + (SAVE.level||1) + ' (' + (SAVE.statPoints||0) + ' PTS) >', W-78, 14, '#ffd24a', 1, 1, OUT);
-
   hot(W-145, 8, 135, 22, ()=>{ SFX.ok(); setScene('status'); });
 
-
-
   // Tab buttons
-
   const isDaily = (questTab === 'daily');
-
   // Daily Tab
-
   box(14, 34, 150, 22, isDaily ? '#342b6a' : '#1b1736', OUT, isDaily ? '#ffd24a' : '#453c7a');
-
-  txt('★ DAILY MISSIONS (3)', 89, 40, isDaily ? '#ffd24a' : '#9ad8ff', 1, 1, OUT);
-
+  txt('★ DAILY MISSIONS (10)', 89, 40, isDaily ? '#ffd24a' : '#9ad8ff', 1, 1, OUT);
   hot(14, 34, 150, 22, ()=>{ questTab = 'daily'; SFX.ui(); });
 
-
-
   // Challenges Tab
-
   box(170, 34, 145, 22, !isDaily ? '#342b6a' : '#1b1736', OUT, !isDaily ? '#ffd24a' : '#453c7a');
-
   txt('🏆 CHALLENGES', 242, 40, !isDaily ? '#ffd24a' : '#9ad8ff', 1, 1, OUT);
-
   hot(170, 34, 145, 22, ()=>{ questTab = 'challenges'; SFX.ui(); });
 
-
-
   // Status Shortcut Tab
-
   box(322, 34, 148, 22, '#182b4a', OUT, '#4ac7ff');
-
   txt('⚡ STATUS & STATS', 396, 40, '#66dcff', 1, 1, OUT);
-
   hot(322, 34, 148, 22, ()=>{ SFX.ok(); setScene('status'); });
 
-
-
   if(isDaily){
-
-    // Daily Quests View
-
+    // Daily Quests View (Scrollable 10 quests)
     const daily = getDailyQuests();
+    const doneCount = Object.keys(daily.claimed||{}).length;
+    txt('REFRESHES DAILY • ' + doneCount + '/10 DONE • +1 LEVEL & +8 STATS PER MISSION (MAX LV.100)', 16, 60, '#cfcaff', 1, 0);
 
-    txt('REFRESHES DAILY • EACH MISSION GRANTS +1 LVL & +8 STATSUS POINT (MAX LV.100)', 16, 62, '#cfcaff', 1, 0);
-
-
-
-    for(let i=0; i<daily.quests.length; i++){
-
+    for(let k=0; k<4; k++){
+      const i = k + dailyScroll;
       const q = daily.quests[i];
-
-      const y = 76 + i * 44;
-
-      const done = !!daily.claimed[q.id];
-
+      if(!q) break;
+      const y = 74 + k * 35;
+      const done = !!(daily.claimed && daily.claimed[q.id]);
       const ready = (!done && q.prog >= q.goal);
-
       const isSel = (i === dailyIdx);
 
-
-
       const bg = ready ? '#2a4422' : (done ? '#18281e' : (isSel ? '#282154' : '#181432'));
-
       const border = ready ? '#7aff5a' : (done ? '#45854b' : (isSel ? '#ffd24a' : '#3f3870'));
+      box(14, y, 452, 32, bg, OUT, border);
 
-      box(14, y, 452, 38, bg, OUT, border);
-
-
-
-      if(isSel) R_(10, y + 10, 3, 18, '#ffd24a');
-
-
+      if(isSel) R_(10, y + 8, 3, 16, '#ffd24a');
 
       // Mission Icon badge
-
-      box(22, y + 5, 28, 28, ready ? '#3f6834' : (done ? '#223824' : '#272054'), OUT, border);
-
-      txt(done ? '✓' : (ready ? '★' : '⚔'), 36, y + 12, ready ? '#ffd24a' : (done ? '#7aff5a' : '#9ad8ff'), 2, 1, OUT);
-
-
+      box(20, y + 4, 24, 24, ready ? '#3f6834' : (done ? '#223824' : '#272054'), OUT, border);
+      txt(done ? '✓' : (ready ? '★' : '⚔'), 32, y + 9, ready ? '#ffd24a' : (done ? '#7aff5a' : '#9ad8ff'), 1, 1, OUT);
 
       // Titles & Description
-
-      txt(q.name, 58, y + 7, ready ? '#ffd24a' : (done ? '#a8e6a2' : '#ffffff'), 1, 0, OUT);
-
-      txt(q.desc, 58, y + 21, '#cfcaff', 1, 0);
-
-
+      txt(q.name, 50, y + 5, ready ? '#ffd24a' : (done ? '#a8e6a2' : '#ffffff'), 1, 0, OUT);
+      txt(q.desc, 50, y + 18, '#cfcaff', 1, 0);
 
       // Reward tag
-
-      txt(done ? 'CLAIMED' : '+1 LVL & +8 STATS', 330, y + 7, done ? '#7aff5a' : '#ffd24a', 1, 2, OUT);
-
-
+      txt(done ? 'CLAIMED' : '+1 LVL & +8 STATS', 330, y + 5, done ? '#7aff5a' : '#ffd24a', 1, 2, OUT);
 
       // Progress bar
-
       const bw = 80;
-
-      R_(250, y + 21, bw, 8, OUT);
-
+      R_(250, y + 18, bw, 7, OUT);
       const fillW = Math.round((bw - 2) * Math.min(1, q.prog / q.goal));
-
-      R_(251, y + 22, fillW, 6, done ? '#5fd35f' : (ready ? '#ffd24a' : '#3cb4e8'));
-
-      txt(Math.min(q.goal, q.prog) + '/' + q.goal, 245, y + 21, '#fff', 1, 2);
-
-
+      R_(251, y + 19, fillW, 5, done ? '#5fd35f' : (ready ? '#ffd24a' : '#3cb4e8'));
+      txt(Math.min(q.goal, q.prog) + '/' + q.goal, 245, y + 18, '#fff', 1, 2);
 
       // Action Button
-
-      const btnW = 86, btnH = 26, btnX = 372, btnY = y + 6;
-
+      const btnW = 86, btnH = 22, btnX = 372, btnY = y + 5;
       if(ready){
-
         const pulse = ((NOW/150)|0)%2;
-
         box(btnX, btnY, btnW, btnH, pulse ? '#348e38' : '#29702c', OUT, '#ffd24a');
-
-        txt('CLAIM +1 LVL!', btnX + btnW/2, btnY + 8, '#ffd24a', 1, 1, OUT);
-
+        txt('CLAIM +1 LVL!', btnX + btnW/2, btnY + 6, '#ffd24a', 1, 1, OUT);
         hot(btnX, btnY, btnW, btnH, ()=>{ claimDailyQuest(q.id); });
-
       } else if(done){
-
         box(btnX, btnY, btnW, btnH, '#1c3822', OUT, '#45854b');
-
-        txt('✓ CLAIMED', btnX + btnW/2, btnY + 8, '#7aff5a', 1, 1, OUT);
-
+        txt('✓ CLAIMED', btnX + btnW/2, btnY + 6, '#7aff5a', 1, 1, OUT);
       } else {
-
         box(btnX, btnY, btnW, btnH, '#b84a14', OUT, '#ff9a4a');
-
-        txt('FIGHT!', btnX + btnW/2, btnY + 8, '#fff', 1, 1, OUT);
-
+        txt('FIGHT!', btnX + btnW/2, btnY + 6, '#fff', 1, 1, OUT);
         hot(btnX, btnY, btnW, btnH, ()=>{ startRandomDailyMatch(); });
-
       }
 
-
-
-      hot(14, y, 350, 38, ()=>{
-
+      hot(14, y, 350, 32, ()=>{
         dailyIdx = i;
-
         SFX.ui();
-
         if(ready) claimDailyQuest(q.id);
-
       });
-
     }
 
-
+    // Daily Scrollbar
+    if(daily.quests.length > 4){
+      const bh = 108, ty = 74 + Math.round((bh) * dailyScroll / (daily.quests.length - 4));
+      R_(472, 74, 4, 138, '#2a2550');
+      R_(472, ty, 4, 30, '#ffd24a');
+    }
 
     // Allocate Stats Bottom Callout
-
     box(14, 216, 452, 28, '#1e2850', OUT, '#4ac7ff');
-
     txt('⚡ UNSPENT STATUS POINTS: ' + (SAVE.statPoints||0) + '   [ CLICK TO ALLOCATE STATS ]', W/2, 224, '#ffd24a', 1, 1, OUT);
-
     hot(14, 216, 452, 28, ()=>{ SFX.ok(); setScene('status'); });
 
-
-
   } else {
-
     // Challenges View
-
     const st=SAVE.stats;
-
     txt('WINS '+st.wins+'   BLOCKS '+st.blocks+'   SPECIALS '+st.specials+'   PERFECTS '+st.perfects, 16, 58, '#6a64a8', 1, 0);
 
-
-
     for(let k=0;k<6;k++){
-
       const i=k+questScroll, q=QUESTS[i];
-
       if(!q) break;
-
       const y=68+k*28, d=!!SAVE.done[q.id], v=Math.min(q.goal,st[q.stat]||0);
-
       const isSel=(i===questIdx);
 
-
-
       const bg = isSel ? (d ? '#234a34' : '#282154') : (d ? '#183023' : '#181432');
-
       const border = isSel ? '#ffd24a' : (d ? '#5fd35f' : '#3f3870');
-
       box(12, y, 456, 26, bg, OUT, border);
-
-
 
       if(isSel) R_(8, y+7, 3, 12, '#ffd24a');
 
-
-
       // Reward icon
-
       const ci = q.reward.slime ? CHI[q.reward.slime] : (q.reward.weapon ? CHI[q.reward.weapon] : (q.reward.skin ? CHI[q.reward.skin[0]] : 0));
-
       const sk = q.reward.skin ? q.reward.skin[1] : 0;
-
       ctx.save(); ctx.beginPath(); ctx.rect(16, y+2, 34, 22); ctx.clip();
-
       const pose = {sx:.9,sy:.9,skew:0,oy:0,eyes:'n',mouth:'n',pod:null,alpha:1,block:0};
-
       blobHead(ci, sk, 33, y+23, pose, (q.reward.slime && !d) ? 1 : 0);
-
       ctx.restore();
 
-
-
       txt(q.name, 56, y+5, isSel ? '#fff' : (d ? '#c4f7a8' : '#ffd24a'), 1, 0, OUT);
-
       txt(q.desc, 56, y+16, '#cfcaff', 1, 0);
 
-
-
       txt(rewardText(q), 362, y+5, d ? '#c4f7a8' : '#9ad8ff', 1, 2);
-
       if(q.id==='q_jack' && d) txt('ACTIVE: '+jackTimeStr()+' LEFT', 362, y+16, '#7ae26a', 1, 2);
 
-
-
       const bw = 70;
-
       R_(302, y+16, bw, 6, OUT);
-
       R_(303, y+17, Math.round((bw-2)*(v/q.goal)), 4, d ? '#5fd35f' : '#ffd24a');
-
       txt(v+'/'+q.goal, 297, y+16, '#fff', 1, 2);
 
-
-
       const btnW = 54, btnH = 20, btnX = 408, btnY = y + 3;
-
       if(!d){
-
         box(btnX, btnY, btnW, btnH, isSel ? '#ff8a2a' : '#d85810', OUT, '#ffe45a');
-
         txt('FIGHT!', btnX + btnW/2, btnY + 5, '#fff', 1, 1, OUT);
-
       } else {
-
         box(btnX, btnY, btnW, btnH, '#1c4a2a', OUT, '#5fd35f');
-
         txt('PLAY', btnX + btnW/2, btnY + 5, '#5fd35f', 1, 1, OUT);
-
       }
-
       hot(btnX - 2, btnY - 2, btnW + 4, btnH + 4, ()=>{ launchQuest(q); });
 
-
-
       hot(12, y, 392, 26, ()=>{
-
         if(questIdx === i){ launchQuest(q); }
-
         else { questIdx = i; SFX.ui(); }
-
       });
-
     }
-
-
 
     if(QUESTS.length > 6){
-
       const bh = 130, ty = 68 + Math.round((bh) * questScroll / (QUESTS.length - 6));
-
       R_(472, 68, 4, 168, '#2a2550');
-
       R_(472, ty, 4, 30, '#ffd24a');
-
     }
-
   }
-
 }
-
-
 
 // ===================================================================
 
