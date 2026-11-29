@@ -2652,6 +2652,11 @@ try {
 
   delete SAVE.devAll;
 
+  // Auto-migrate daily quests to 10 if corrupted or old format
+  if (SAVE.daily && (!SAVE.daily.quests || SAVE.daily.quests.length !== 10)) {
+    delete SAVE.daily;
+  }
+
   SAVE.level = Math.max(1, Math.min(100, SAVE.level || 1));
 
   SAVE.statPoints = Math.max(0, SAVE.statPoints || 0);
@@ -3005,28 +3010,28 @@ function getDailyDateKey(){
 
 function getDailyQuests(){
   const dateKey = getDailyDateKey();
-  if(!SAVE.daily || SAVE.daily.date !== dateKey || (SAVE.daily.quests && SAVE.daily.quests.length < 10)){
-    let h = 0;
-    for(let i=0; i<dateKey.length; i++) h = ((h << 5) - h + dateKey.charCodeAt(i)) | 0;
-    h = Math.abs(h);
-    const quests = [];
-    const used = [];
-    for(let step=0; used.length < 10 && step < 100; step++){
-      const idx = (h + step * 7 + step * step) % DAILY_POOL.length;
-      if(!used.includes(idx)){
-        used.push(idx);
-        const t = DAILY_POOL[idx];
-        quests.push({
-          id: t.id + '_' + dateKey,
-          baseId: t.id,
-          name: t.name,
-          desc: t.desc,
-          stat: t.stat,
-          goal: t.goal,
-          prog: 0
-        });
-      }
+  if(!SAVE.daily || SAVE.daily.date !== dateKey || !SAVE.daily.quests || SAVE.daily.quests.length !== 10){
+    let seed = 0;
+    for(let i=0; i<dateKey.length; i++) seed = ((seed << 5) - seed + dateKey.charCodeAt(i)) | 0;
+    seed = Math.abs(seed) || 12345;
+    function rng(){
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
     }
+    const pool = DAILY_POOL.slice();
+    for(let i = pool.length - 1; i > 0; i--){
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    }
+    const quests = pool.slice(0, 10).map(t => ({
+      id: t.id + '_' + dateKey,
+      baseId: t.id,
+      name: t.name,
+      desc: t.desc,
+      stat: t.stat,
+      goal: t.goal,
+      prog: 0
+    }));
     const oldClaimed = (SAVE.daily && SAVE.daily.date === dateKey) ? (SAVE.daily.claimed || {}) : {};
     SAVE.daily = { date: dateKey, quests: quests, claimed: oldClaimed };
     save();
@@ -3316,6 +3321,32 @@ window.addEventListener('keydown',e=>{ if(textFocus()) return; audioInit(); if([
   keysDown[e.code]=1; });
 
 window.addEventListener('keyup',e=>{ keysDown[e.code]=0; });
+window.addEventListener('wheel', e => {
+  if (scene === 'quests' && questTab === 'daily') {
+    const daily = getDailyQuests();
+    const maxScroll = Math.max(0, daily.quests.length - 4);
+    if (e.deltaY > 0 && dailyScroll < maxScroll) {
+      dailyScroll++;
+      dailyIdx = Math.max(dailyIdx, dailyScroll);
+      SFX.ui();
+    } else if (e.deltaY < 0 && dailyScroll > 0) {
+      dailyScroll--;
+      dailyIdx = Math.min(dailyIdx, dailyScroll + 3);
+      SFX.ui();
+    }
+  } else if (scene === 'quests' && questTab === 'challenges') {
+    const maxScroll = Math.max(0, QUESTS.length - 6);
+    if (e.deltaY > 0 && questScroll < maxScroll) {
+      questScroll++;
+      questIdx = Math.max(questIdx, questScroll);
+      SFX.ui();
+    } else if (e.deltaY < 0 && questScroll > 0) {
+      questScroll--;
+      questIdx = Math.min(questIdx, questScroll + 5);
+      SFX.ui();
+    }
+  }
+}, { passive: true });
 
 window.addEventListener('blur',()=>{ for(const k in keysDown) keysDown[k]=0; touchMask=0; });
 
@@ -4438,7 +4469,8 @@ function questsRender(){
     // Daily Quests View (Scrollable 10 quests)
     const daily = getDailyQuests();
     const doneCount = Object.keys(daily.claimed||{}).length;
-    txt('REFRESHES DAILY • ' + doneCount + '/10 DONE • +1 LEVEL & +8 STATS PER MISSION (MAX LV.100)', 16, 60, '#cfcaff', 1, 0);
+    txt('REFRESHES DAILY • ' + doneCount + '/10 DONE • SHOWING ' + (dailyScroll + 1) + '-' + (dailyScroll + 4) + ' OF 10', 16, 60, '#cfcaff', 1, 0);
+    txt('[▲/▼ TO SCROLL]', 466, 60, '#ffd24a', 1, 2, OUT);
 
     for(let k=0; k<4; k++){
       const i = k + dailyScroll;
@@ -4496,11 +4528,27 @@ function questsRender(){
       });
     }
 
-    // Daily Scrollbar
+    // Daily Scroll Controls & Scrollbar
     if(daily.quests.length > 4){
-      const bh = 108, ty = 74 + Math.round((bh) * dailyScroll / (daily.quests.length - 4));
-      R_(472, 74, 4, 138, '#2a2550');
-      R_(472, ty, 4, 30, '#ffd24a');
+      const maxScroll = daily.quests.length - 4;
+      // Up button
+      box(468, 74, 11, 16, dailyScroll > 0 ? '#382f6a' : '#1b1736', OUT, dailyScroll > 0 ? '#ffd24a' : '#453c7a');
+      txt('▲', 473, 78, dailyScroll > 0 ? '#ffd24a' : '#6a64a8', 1, 1, OUT);
+      hot(466, 72, 14, 20, ()=>{
+        if(dailyScroll > 0){ dailyScroll--; dailyIdx = Math.min(dailyIdx, dailyScroll + 3); SFX.ui(); }
+      });
+
+      // Track & Thumb
+      const bh = 76, ty = 94 + Math.round(bh * dailyScroll / maxScroll);
+      R_(471, 92, 5, 98, '#2a2550');
+      R_(471, ty, 5, 22, '#ffd24a');
+
+      // Down button
+      box(468, 192, 11, 16, dailyScroll < maxScroll ? '#382f6a' : '#1b1736', OUT, dailyScroll < maxScroll ? '#ffd24a' : '#453c7a');
+      txt('▼', 473, 196, dailyScroll < maxScroll ? '#ffd24a' : '#6a64a8', 1, 1, OUT);
+      hot(466, 190, 14, 20, ()=>{
+        if(dailyScroll < maxScroll){ dailyScroll++; dailyIdx = Math.max(dailyIdx, dailyScroll); SFX.ui(); }
+      });
     }
 
     // Allocate Stats Bottom Callout
@@ -5605,7 +5653,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 
   window.addEventListener('load', () => {
 
-    navigator.serviceWorker.register('./sw.js').then(reg => {
+    navigator.serviceWorker.register('./sw.js?v=17').then(reg => {
 
       reg.update();
 
