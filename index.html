@@ -2814,9 +2814,9 @@ const BAKED_SAVE = {
 
   stats: {"wins":50,"played":74,"blocks":374,"specials":336,"perfects":15,"arcade":1,"sumoWins":4,"ringouts":9,"combo":32,"survival":5,"pixelWins":5,"aseSkinWins":3,"novaWinsQ":5,"novaWins":3,"dethWins":3,"dethWinsQ":50,"rubyWins":3,"hatterWins":3,"twinWins":3,"godWins":3,"gloopWins":3,"emberWins":3,"frostWins":3,"rockyWins":3,"voltWins":3,"jackWins":3,"voidWins":3},
 
-  skin: {"ruby":1,"hatter":1,"twin":1,"god":1,"gloop":2,"ember":1,"frost":1,"rocky":1,"volt":1,"void":1,"jack":0,"aseprite":0,"aesprite":0,"nova":1,"dethking":0,"alien":0,"blackhole":0},
+  skin: {"ruby":1,"hatter":1,"twin":1,"god":1,"gloop":2,"ember":1,"frost":1,"rocky":1,"volt":1,"void":1,"jack":0,"aseprite":0,"aesprite":0,"nova":1,"dethking":0},
 
-  weapons: {"ruby":1,"hatter":1,"twin":1,"god":1,"gloop":1,"ember":1,"frost":1,"rocky":1,"volt":1,"jack":1,"void":1,"aseprite":1,"nova":1,"dethking":1,"alien":1,"blackhole":1},
+  weapons: {"ruby":1,"hatter":1,"twin":1,"god":1,"gloop":1,"ember":1,"frost":1,"rocky":1,"volt":1,"jack":1,"void":1,"aseprite":1,"nova":1,"dethking":1},
 
   level: 1, statPoints: 0, statsAlloc: {atk: 0, hp: 0, def: 0, spd: 0}, daily: null,
 
@@ -2904,7 +2904,7 @@ try {
 
   if (!SAVE.weapons) SAVE.weapons = {};
 
-  const ALL_WEAPONS = ['ruby','hatter','twin','god','gloop','ember','frost','rocky','volt','jack','void','aseprite','nova','dethking','alien','blackhole'];
+  const ALL_WEAPONS = ['ruby','hatter','twin','god','gloop','ember','frost','rocky','volt','jack','void','aseprite','nova','dethking'];
 
   for (const w of ALL_WEAPONS) {
 
@@ -2934,6 +2934,32 @@ try {
 
   }
 
+  // Ensure Alien & Black Hole (+ weapons/skins) are unlocked only through their quests
+
+  if (!SAVE._bhQuestFixV1) {
+
+    SAVE._bhQuestFixV1 = 1;
+
+    if ((SAVE.stats.zeroGWins || 0) < 3) delete SAVE.done['q_alien'];
+
+    if ((SAVE.stats.zeroGWins || 0) < 5) delete SAVE.done['q_blackhole'];
+
+    if ((SAVE.stats.alienWins || 0) < 3) { delete SAVE.done['q_w_alien']; if (SAVE.weapons) delete SAVE.weapons.alien; }
+
+    if ((SAVE.stats.blackholeWins || 0) < 3) { delete SAVE.done['q_w_blackhole']; if (SAVE.weapons) delete SAVE.weapons.blackhole; }
+
+    if (SAVE.skin) {
+
+      if ((SAVE.stats.alienWins || 0) < 2) { delete SAVE.skin.alien; delete SAVE.done['q_s_alien1']; }
+
+      if ((SAVE.stats.blackholeWins || 0) < 2) { delete SAVE.skin.blackhole; delete SAVE.done['q_s_blackhole1']; }
+
+    }
+
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch(e){}
+
+  }
+
 
 
   localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE));
@@ -2955,6 +2981,10 @@ const QUESTS=[
   {id:'q_w_dethking', name:'MONARCH HARVEST SCYTHE', desc:'WIN 3 MATCHES AS DETH KING', stat:'dethWins', goal:3, reward:{weapon:'dethking'}},
 
   {id:'q_w_alien',    name:'EXTRATERRESTRIAL LANCE', desc:'WIN 3 MATCHES AS ALIEN', stat:'alienWins', goal:3, reward:{weapon:'alien'}},
+
+  {id:'q_alien',      name:'GALACTIC VISITOR', desc:'WIN 3 MATCHES IN BLACK HOLE 0G MODE', stat:'zeroGWins', goal:3, reward:{slime:'alien'}},
+
+  {id:'q_blackhole',  name:'SINGULARITY AWAKENS', desc:'WIN 5 MATCHES IN BLACK HOLE 0G MODE', stat:'zeroGWins', goal:5, reward:{slime:'blackhole'}},
 
   {id:'q_w_blackhole',name:'EVENT HORIZON ORB', desc:'WIN 3 MATCHES AS BLACK HOLE', stat:'blackholeWins', goal:3, reward:{weapon:'blackhole'}},
 
@@ -3074,7 +3104,7 @@ function slimeUnlocked(ci){
 
   const id=CH[ci].id;
 
-  if(id==='ruby'||id==='hatter'||id==='alien'||id==='blackhole') return true;
+  if(id==='ruby'||id==='hatter') return true;
 
   if(id==='dethking'){
 
@@ -3812,7 +3842,7 @@ function finishMatch(){
 
   if(!trainingMode){
 
-    for(const i of localSlots){ const f=G.f[i]; bumpStat('played',1); bumpStat('blocks',f.blocks); bumpStat('specials',f.spUsed); bumpStat('perfects',f.perfects); bumpStat('combo',f.maxCombo); if(w===i){ bumpStat('wins',1); bumpStat('pixelWins',1); bumpStat('novaWinsQ',1); bumpStat('dethWinsQ',1); bumpStat(CH[f.ch].id+'Wins', 1); if(f.ch===CHI.nova) bumpStat('novaWins',1); if(f.ch===CHI.dethking) bumpStat('dethWins',1); if(f.ch===CHI.aseprite||f.ch===CHI.aesprite) bumpStat('aseSkinWins',1); if(G.rules.sumo) bumpStat('sumoWins',1); } }
+    for(const i of localSlots){ const f=G.f[i]; bumpStat('played',1); bumpStat('blocks',f.blocks); bumpStat('specials',f.spUsed); bumpStat('perfects',f.perfects); bumpStat('combo',f.maxCombo); if(w===i){ bumpStat('wins',1); bumpStat('pixelWins',1); bumpStat('novaWinsQ',1); bumpStat('dethWinsQ',1); bumpStat(CH[f.ch].id+'Wins', 1); if(f.ch===CHI.nova) bumpStat('novaWins',1); if(f.ch===CHI.dethking) bumpStat('dethWins',1); if(f.ch===CHI.aseprite||f.ch===CHI.aesprite) bumpStat('aseSkinWins',1); if(G.rules.sumo) bumpStat('sumoWins',1); if(G.rules.zeroG||G.stage===3) bumpStat('zeroGWins',1); } }
 
     if(r.ringouts) bumpStat('ringouts',r.ringouts);
 
@@ -4580,7 +4610,9 @@ function launchQuest(q){
 
   if(q.stat==='sumoWins'||q.stat==='ringouts') mId = 'sumo';
 
-  let p1 = sel[0].ci;
+  else if(q.stat==='zeroGWins') mId = 'blackhole';
+
+  let p1 = slimeUnlocked(sel[0].ci) ? sel[0].ci : 0;
 
   if(q.stat==='novaWins'||q.stat==='novaWinsQ') p1 = CHI.nova;
 
@@ -4588,11 +4620,11 @@ function launchQuest(q){
 
   else if(q.stat==='aseSkinWins'||q.stat==='pixelWins') p1 = CHI.aseprite;
 
-  else if(q.reward && q.reward.weapon) p1 = CHI[q.reward.weapon] != null ? CHI[q.reward.weapon] : p1;
+  else if(q.reward && q.reward.weapon && slimeUnlocked(CHI[q.reward.weapon])) p1 = CHI[q.reward.weapon];
 
-  else if(q.reward && q.reward.skin) p1 = CHI[q.reward.skin[0]] != null ? CHI[q.reward.skin[0]] : p1;
+  else if(q.reward && q.reward.skin && slimeUnlocked(CHI[q.reward.skin[0]])) p1 = CHI[q.reward.skin[0]];
 
-  else if(q.reward && q.reward.slime) p1 = CHI[q.reward.slime] != null ? CHI[q.reward.slime] : p1;
+  else if(q.reward && q.reward.slime && slimeUnlocked(CHI[q.reward.slime])) p1 = CHI[q.reward.slime];
 
 
 
@@ -4606,7 +4638,7 @@ function launchQuest(q){
 
   run = newRun(mId);
 
-  run.stage = (Math.random()*STAGES.length)|0;
+  run.stage = mId === 'blackhole' ? 3 : (Math.random()*STAGES.length)|0;
 
   run.cpu = [false, true];
 
@@ -5907,7 +5939,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 
   window.addEventListener('load', () => {
 
-    navigator.serviceWorker.register('./sw.js?v=18').then(reg => {
+    navigator.serviceWorker.register('./sw.js?v=19').then(reg => {
 
       reg.update();
 
