@@ -1,4 +1,4 @@
-const CACHE_NAME = 'slime-brawlers-v17';
+const CACHE_NAME = 'slime-brawlers-v18';
 const ASSETS = [
   './',
   './index.html',
